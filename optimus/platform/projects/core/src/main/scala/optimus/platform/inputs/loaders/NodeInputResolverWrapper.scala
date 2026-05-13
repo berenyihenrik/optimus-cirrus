@@ -20,7 +20,7 @@ import optimus.platform.inputs.ProcessSINodeInput
 
 import java.util.Optional
 import java.util.function.BiConsumer
-import scala.compat.java8.OptionConverters._
+import scala.jdk.OptionConverters._
 
 /**
  * A wrapper class around a frozenNodeInputMap and the ProcessState that implements [[EngineAwareNodeInputResolver]]. A

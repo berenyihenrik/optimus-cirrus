@@ -202,76 +202,9 @@ object ClientRequestBatcher extends Log {
     }
 
     override def adapt(v: NodeTask, ec: OGSchedulerContext): Boolean = {
-      v match {
-        case node: ClientRequestBatcher.send$node =>
-          // batchScope exit happens in MessageContexts when we completeWithException/completeWithResult
-          val preCalc = v.scenarioStack().findPluginTag(PreCalcTag).getOrElse(NoPreCalc)
-          node.scenarioStack.batchScope.enterDSI(node)
-          val callerDetail = node.scenarioStack.findPluginTag(CallerDetailKey)
-          val extraCallerDetail = new ExtraCallerDetail(v)
-          val appNameTag = node.scenarioStack.findPluginTag[String](AppNameTag)
-          val seqOpId = node.scenarioStack().seqOpId
-          // try-catch is required so that any error in serialization is correctly propagated
-          // otherwise graph scheduler will simply shutdown the app as it doesn't expect adapt call to fail
-          try {
-            val clientRequest = ClientRequest.read(
-              NodeWithScheduler(ec.scheduler, node, seqOpId, preCalc),
-              node.ID,
-              node.clientSessionCtx,
-              node.commands,
-              callerDetail,
-              Some(extraCallerDetail),
-              appNameTag)
-            // make very clear about when cache will be used (at cost of a tiny bit of code duplication)
-            if (DALCache.Global.dalCacheEnabled) {
-              val cachedResultsOpt =
-                DALCache.Global.load(clientRequest.commands, clientRequest.commandProtos, Some(extraCallerDetail))
-              cachedResultsOpt match {
-                case Some(cachedResults) => node.completeWithResult(DSIResponse(cachedResults, None), ec)
-                case None                => node.requestBatcher.offer(clientRequest)
-              }
-            } else {
-              node.requestBatcher.offer(clientRequest)
-            }
-          } catch {
-            case NonFatal(ex) =>
-              node.completeWithException(ex, ec)
-          }
-          true
-        case node: ClientRequestBatcher.sendWrites$node =>
-          // batchScope exit happens in MessageContexts when we completeWithException/completeWithResult
-          node.scenarioStack.batchScope.enterDSI(node)
-          val appNameTag = node.scenarioStack.findPluginTag[String](AppNameTag)
-          // try-catch is required so that any error in seralization is correctly propogated
-          // otherwise graph scheduler will simply shutdown the app as it doesn't expect adapt call to fail
-          try {
-            val clientRequest = ClientRequest.write(
-              NodeWithScheduler(ec.scheduler, node, 0L, NoPreCalc),
-              node.ID,
-              node.clientSessionCtx,
-              node.commands,
-              node.redirectionInfo,
-              node.lastWitnessedTxTimeOpt,
-              appNameTag = appNameTag
-            )
-            node.requestBatcher.offer(clientRequest)
-          } catch {
-            case ex: Throwable =>
-              node.completeWithException(ex, ec)
-          }
-          true
-        case _ =>
-          log.warn("Received unsupported task type " + v)
-          false
-      }
+      log.warn("Received unsupported task type " + v)
+      false
     }
-  }
-
-  send_info.setPlugin(batchSenderPlugin)
-  sendWrites_info.setPlugin(batchSenderPlugin)
-  if (Settings.traceTemporalSurfaceCommands) {
-    send_info.setPlugin(new TemporalSurfaceDALAccessTracePlugin(batchSenderPlugin))
-    sendWrites_info.setPlugin(new TemporalSurfaceDALAccessTracePlugin(batchSenderPlugin))
   }
 
 }

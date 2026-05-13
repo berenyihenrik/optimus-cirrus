@@ -88,7 +88,7 @@ final case class ProfilerData(
       val rByScope = rFiltered
         .map { case (_, blockID) => (blockID, OGTrace.liveReader().getScopedTaskInfos(blockID, false)) }
         .filter { case (_, pntis) => pntis.size() > 0 }
-        .map { case (blockID, pntis) => (blockID, combine(pntis.asScalaUnsafeImmutable)) }
+        .map { case (blockID, pntis) => (blockID, combine(pntis.asScala.toSeq)) }
 
       rByScope.toMap
     } else Map.empty[Int, Map[String, PNodeTaskInfo]]

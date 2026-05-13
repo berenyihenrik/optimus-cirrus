@@ -225,6 +225,7 @@ private[optimus] object ContainedEventSerializer extends BusinessEventSerializer
   }
 
   @entity private[optimus] class ContainedEntityDeserializer(ents: Map[EntityReference, ContainedEntity]) {
+    private val log = getLogger(this)
 
     private def getContained(eref: EntityReference): ContainedEntity =
       ents.getOrElse(eref, throw new IllegalArgumentException(s"Couldn't find $eref in EntRefs(${ents.size}): $ents"))
@@ -451,7 +452,7 @@ private[optimus] object ContainedEventSerializer extends BusinessEventSerializer
   ): (T, Map[EntityReference, Entity]) = {
     val ser = serMsg.sbe
     val erefToContainedEntityMap = serMsg.entityMap
-    val deser = ContainedEntityDeserializer(erefToContainedEntityMap)
+    val deser = new ContainedEntityDeserializer(erefToContainedEntityMap)
     // Note: we don't expect 2 entries with same eref - if we did have duplicates this would keep only one in the map
     val erefMap = deser.deserEnts.map { case (serializedWithEref, entity) => serializedWithEref.eref -> entity }
 

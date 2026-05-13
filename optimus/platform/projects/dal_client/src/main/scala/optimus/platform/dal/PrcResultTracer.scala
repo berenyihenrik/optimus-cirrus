@@ -114,7 +114,8 @@ class SimpleCountingResultTracer extends PrcResultTracer {
   private[optimus /*platform*/ ] def getRedirections: Seq[DalPrcRedirectionResult] = {
     val drain = new java.util.ArrayList[DalPrcRedirectionResult]()
     redirectionsSeen.drainTo(drain)
-    drain.asScalaUnsafeImmutable
+    import scala.jdk.CollectionConverters._
+    drain.asScala.toSeq
   }
 
   private[optimus /*platform*/ ] def getPrcExecutionCounter: Int = prcExecutionCounter.get()

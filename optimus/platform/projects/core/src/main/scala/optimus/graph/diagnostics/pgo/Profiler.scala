@@ -268,7 +268,7 @@ object Profiler {
   }
 
   final def getLocalHotspots(blk: Int = OGTrace.BLOCK_ID_ALL): Map[String, PNodeTaskInfo] =
-    Profiler.combinePNTIs(OGTrace.liveReader.getScopedTaskInfos(blk).asScalaUnsafeImmutable)
+    Profiler.combinePNTIs(OGTrace.liveReader.getScopedTaskInfos(blk).asScala.toSeq)
 
   final def getProfileData(
       alwaysIncludeTweaked: Boolean = false,

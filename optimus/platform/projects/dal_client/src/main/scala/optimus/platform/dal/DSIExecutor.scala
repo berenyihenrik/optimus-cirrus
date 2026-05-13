@@ -44,32 +44,22 @@ trait DSIExecutor {
 }
 
 @entity object DevNull {
+  private val log = getLogger(this)
 
   @node(exposeArgTypes = true) @scenarioIndependent def sendToDevNull: Result =
     throw new UnsupportedOperationException("plugin expected here")
 
-  val stuffInDevNull: mutable.ArrayBuffer[(sendToDevNull$node, Scheduler)] = mutable.ArrayBuffer()
+  val stuffInDevNull: mutable.ArrayBuffer[(NodeTask, Scheduler)] = mutable.ArrayBuffer()
 
   val devNullPlugin: SchedulerPlugin = new SchedulerPlugin {
     override def adapt(v: NodeTask, ec: OGSchedulerContext): Boolean = {
       v match {
-        case node: sendToDevNull$node =>
-          stuffInDevNull += (
-            (
-              node,
-              ec.scheduler
-            )
-          ) // for verification purposes only, consider these nodes forgotten otherwise
+        case node =>
+          stuffInDevNull += ((node, ec.scheduler))
           true
-        case _ =>
-          log.warn(s"Received unsupported task type $v")
-          false
       }
     }
   }
-
-  sendToDevNull_info.setCacheable(false)
-  sendToDevNull_info.setPlugin(devNullPlugin)
 }
 
 //@entity

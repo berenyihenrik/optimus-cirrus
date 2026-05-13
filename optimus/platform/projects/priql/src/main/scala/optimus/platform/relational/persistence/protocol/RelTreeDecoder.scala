@@ -19,6 +19,7 @@ import optimus.platform.relational.persistence.RelationTreeDecoder
 import optimus.platform.relational.persistence.RelationTreeMessage
 import optimus.platform.relational.persistence.protocol.RelExpr.RelationElement.{ElementType => ElemType}
 import optimus.platform.relational.tree._
+import optimus.scala212.DefaultSeq._
 import msjava.slf4jutils.scalalog._
 
 import scala.annotation.nowarn

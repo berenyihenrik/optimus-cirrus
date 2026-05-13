@@ -58,8 +58,7 @@ object UpsertableTransactionSerializer extends Log {
       storedEntityReferences.map(se => se -> SerializedContainedEvent.StoredEntity(vt, tt)).toMap
     // heap entityrefs takes precedence over stored refs to handle case
     // where heap state is available for an already stored entity - e.g. it was tweaked, manipulated
-    ContainedEventSerializer
-      .ContainedEntityDeserializer(storedEntities ++ heapEnts)
+    new ContainedEventSerializer.ContainedEntityDeserializer(storedEntities ++ heapEnts)
       .deserEnts
       // TODO (OPTIMUS-71331): once stored entities within events are supported for streams we will need to revisit
       // since the optional SerializedEntity on SerializedWithEref will always be None
@@ -72,7 +71,7 @@ object UpsertableTransactionSerializer extends Log {
   @entersGraph
   private[optimus] def topLevelEntities(serializedEntities: Seq[SerializedEntity]): Set[SerializedEntity] = {
     val erefs = serializedEntities.map(se => se.entityRef -> se).toMap
-    val deser = ContainedEventSerializer.ContainedSerializedEntityDeserializer(erefs)
+    val deser = new ContainedEventSerializer.ContainedSerializedEntityDeserializer(erefs)
     val flattenedContainedReferences = deser.flattenedNestedErefs
     serializedEntities.filter { se =>
       val otherEntries = flattenedContainedReferences - se

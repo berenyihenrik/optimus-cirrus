@@ -1081,7 +1081,7 @@ object GridProfiler {
       heapBasedBackoffTriggerHit = env.gcStats.gcMonitorStats.heapBasedBackoffTriggerHit,
       totalNumberNodesCleared = env.gcStats.gcMonitorStats.totalNumberNodesCleared,
       threadStatesSummary = env.threadStatesSummary,
-      stallDetails = OGSchedulerTimes.getStallingReasons.asScalaUnsafeImmutable,
+      stallDetails = OGSchedulerTimes.getStallingReasons.asScala.toSeq,
       nodeStarts = hs.values.map(_.start).sum,
       cacheHits = hs.values.map(_.cacheHit).sum,
       cacheMisses = hs.values.map(_.cacheMiss).sum,

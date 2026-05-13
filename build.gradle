@@ -1,0 +1,2789 @@
+plugins {
+  id 'base'
+  id 'com.google.protobuf' version '0.9.5' apply false
+}
+
+ext {
+  scalaVersion = '2.13.16'
+  scalaBinaryVersion = '2.13'
+
+  // Phase 1: closure translation from optimus_buildtool_app_main_deps.txt (initial/high-value set)
+  externalCoords = [
+    'asm'                    : 'org.ow2.asm:asm:9.7.1',
+    'asmAnalysis'            : 'org.ow2.asm:asm-analysis:9.7.1',
+    'asmCommons'             : 'org.ow2.asm:asm-commons:9.7.1',
+    'asmTree'                : 'org.ow2.asm:asm-tree:9.7.1',
+    'asmUtil'                : 'org.ow2.asm:asm-util:9.7.1',
+    'args4j'                 : 'args4j:args4j:2.33',
+    'asyncProfiler'          : 'tools.profiler:async-profiler:3.0',
+    'byteBuddy'              : 'net.bytebuddy:byte-buddy:1.14.12',
+    'caffeine'               : 'com.github.ben-manes.caffeine:caffeine:3.1.8',
+    'commonsIo'              : 'commons-io:commons-io:2.16.1',
+    'commonsCodec'           : 'commons-codec:commons-codec:1.16.1',
+    'commonsLang3'           : 'org.apache.commons:commons-lang3:3.10',
+    'commonsMath3'           : 'org.apache.commons:commons-math3:3.6.1',
+    'commonsText'            : 'org.apache.commons:commons-text:1.10.0',
+    'commonsCompress'        : 'org.apache.commons:commons-compress:1.26.1',
+    'config'                 : 'com.typesafe:config:1.4.1',
+    'curator'                : 'org.apache.curator:curator-recipes:5.5.0',
+    'fastutil'               : 'it.unimi.dsi:fastutil:8.5.12',
+    'guava'                  : 'com.google.guava:guava:31.1-jre',
+    'guice'                  : 'com.google.inject:guice:5.1.0',
+    'hkdf'                   : 'at.favre.lib:hkdf:1.1.0',
+    'httpclient'             : 'org.apache.httpcomponents:httpclient:4.5.14',
+    'awsJavaSdkEc2'          : 'com.amazonaws:aws-java-sdk-ec2:1.12.768',
+    'hibernateValidator'     : 'org.hibernate.validator:hibernate-validator:6.2.5.Final',
+    'jacksonCore'            : 'com.fasterxml.jackson.core:jackson-core:2.15.4',
+    'jacksonDatabind'        : 'com.fasterxml.jackson.core:jackson-databind:2.15.4',
+    'jacksonDataformatYaml'  : 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.15.4',
+    'jacksonDatatypeJsr310'  : 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.15.4',
+    'jacksonModuleScala'     : "com.fasterxml.jackson.module:jackson-module-scala_${scalaBinaryVersion}:2.15.4",
+    'jansi'                  : 'org.fusesource.jansi:jansi:1.18',
+    'javaxActivation'        : 'javax.activation:activation:1.1.1',
+    'javaxMail'              : 'com.sun.mail:javax.mail:1.6.2',
+    'javassist'              : 'org.javassist:javassist:3.30.2-GA',
+    'jgit'                   : 'org.eclipse.jgit:org.eclipse.jgit:5.13.3.202401111512-r',
+    'jibCore'                : 'com.google.cloud.tools:jib-core:0.15.0',
+    'jettison'               : 'org.codehaus.jettison:jettison:1.5.4',
+    'kafka'                  : "org.apache.kafka:kafka_${scalaBinaryVersion}:3.7.0",
+    'kafkaClients'           : 'org.apache.kafka:kafka-clients:3.7.0',
+    'jna'                    : 'net.java.dev.jna:jna:5.8.0',
+    'jnaPlatform'            : 'net.java.dev.jna:jna-platform:5.8.0',
+    'jgrapht'                : 'org.jgrapht:jgrapht-core:1.0.1',
+    'jline'                  : 'jline:jline:2.14.6',
+    'logbackClassic'         : 'ch.qos.logback:logback-classic:1.2.13',
+    'logbackCore'            : 'ch.qos.logback:logback-core:1.2.13',
+    'lz4'                    : 'org.lz4:lz4-java:1.8.0',
+    'objenesis'              : 'org.objenesis:objenesis:3.3',
+    'opencsv'                : 'com.opencsv:opencsv:5.9',
+    'scalaCollectionCompat'  : "org.scala-lang.modules:scala-collection-compat_${scalaBinaryVersion}:2.6.0",
+    'scalaJava8Compat'       : "org.scala-lang.modules:scala-java8-compat_${scalaBinaryVersion}:1.0.2",
+    'scalaLibrary'           : "org.scala-lang:scala-library:${scalaVersion}",
+    'scalaCompiler'          : "org.scala-lang:scala-compiler:${scalaVersion}",
+    'scalaReflect'           : "org.scala-lang:scala-reflect:${scalaVersion}",
+    'scalaXml'               : "org.scala-lang.modules:scala-xml_${scalaBinaryVersion}:2.0.1",
+    'slf4j'                  : 'org.slf4j:slf4j-api:1.7.29',
+    'snakeyaml'              : 'org.yaml:snakeyaml:2.2',
+    'sprayJson'              : "io.spray:spray-json_${scalaBinaryVersion}:1.3.6",
+    'typesafeConfig'         : 'com.typesafe:config:1.4.1',
+    'zinc'                   : "org.scala-sbt:zinc_${scalaBinaryVersion}:1.10.4",
+    'zstdJni'                : 'com.github.luben:zstd-jni:1.5.6-3',
+    'jsoniterScalaCore'      : "com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-core_${scalaBinaryVersion}:2.30.1",
+    'jsoniterScalaMacros'    : "com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-macros_${scalaBinaryVersion}:2.30.1",
+    'scalaParserCombinators' : "org.scala-lang.modules:scala-parser-combinators_${scalaBinaryVersion}:2.2.0",
+    'scalaParallelCollections': "org.scala-lang.modules:scala-parallel-collections_${scalaBinaryVersion}:1.0.4",
+    'protobufJava'           : 'com.google.protobuf:protobuf-java:3.25.3',
+    'nettyHandler'           : 'io.netty:netty-handler:4.1.110.Final',
+    'nettyTransport'         : 'io.netty:netty-transport:4.1.110.Final',
+    'nettyResolverDns'       : 'io.netty:netty-resolver-dns:4.1.110.Final',
+    'poi'                    : 'org.apache.poi:poi:5.2.5',
+    'protobufProtoc'         : 'com.google.protobuf:protoc:3.25.3',
+    'springBeans'            : 'org.springframework:spring-beans:5.3.34',
+    'springContext'          : 'org.springframework:spring-context:5.3.34',
+    'springCore'             : 'org.springframework:spring-core:5.3.34',
+    'zookeeper'              : 'org.apache.zookeeper:zookeeper:3.8.1'
+    ,'jodaTime'              : 'joda-time:joda-time:2.12.7'
+    ,'metricsCore'           : 'io.dropwizard.metrics:metrics-core:4.2.25'
+  ]
+
+  // Highest-risk/unresolved class of dependencies. Keep explicit and visible.
+  unresolvedAliases = [
+    'msjava:*',
+    'com.ms.infra.rr.*',
+    'fsf.zookeeper',
+    'sam.zookeeper',
+    'netty-afscompat.handler'
+  ]
+}
+
+def dep = { String key ->
+  def c = rootProject.ext.externalCoords[key]
+  if (!c) throw new GradleException("No coordinate mapping for alias: ${key}")
+  return c
+}
+
+subprojects {
+  apply plugin: 'java-library'
+  apply plugin: 'scala'
+
+  group = 'optimus.bootstrap'
+  version = '0.1.0-SNAPSHOT'
+
+  java {
+    toolchain {
+      languageVersion = JavaLanguageVersion.of(25)
+    }
+  }
+
+  sourceSets {
+    main {
+      scala {
+        srcDirs = ['src/main/scala']
+        def variantDir = file("src/main/scala-${rootProject.ext.scalaBinaryVersion}")
+        if (variantDir.exists()) srcDirs += [variantDir]
+        if (file('src/main/loom-off').exists()) srcDirs += ['src/main/loom-off']
+      }
+      java {
+        srcDirs = ['src/main/java']
+      }
+      resources {
+        srcDirs = ['src/main/resources']
+      }
+    }
+  }
+
+  dependencies {
+    implementation dep('scalaLibrary')
+  }
+
+  tasks.withType(ScalaCompile).configureEach {
+    scalaCompileOptions.additionalParameters = ['-deprecation', '-feature', '-unchecked', '-target:jvm-1.8']
+  }
+}
+
+project(':platform-scala-compat') {
+  dependencies {
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaParallelCollections')
+    implementation dep('scalaCompiler')
+  }
+}
+
+project(':platform-spray-json') {
+  dependencies {
+    implementation dep('scalaReflect')
+  }
+}
+
+project(':platform-alarms') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+
+  sourceSets {
+    main {
+      scala {
+        srcDir generatedCompatDir
+      }
+    }
+  }
+
+  def generateBootstrapCompat = tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def outDir = generatedCompatDir.get().asFile.toPath().resolve('optimus/tools/scalacplugins/entity')
+      java.nio.file.Files.createDirectories(outDir)
+      outDir.resolve('PluginData.scala').toFile().text = '''package optimus.tools.scalacplugins.entity
+
+import java.io.PrintWriter
+import java.io.StringWriter
+import java.nio.file.Path
+
+import scala.reflect.internal.util.NoPosition
+import scala.reflect.internal.util.SourceFile
+import scala.tools.nsc.Global
+
+class PluginData(private val global: Global) {
+  type Sourced = { def source: SourceFile }
+
+  object ClearableCompat {
+    import scala.collection.generic._
+    import scala.collection.mutable._
+    type Clearable_ = Clearable
+  }
+
+  private object onCompileFinished extends ClearableCompat.Clearable_ {
+    override def clear(): Unit = closeClassLoader()
+
+    private def closeClassLoader(): Unit = {
+      val noCache = global.settings.CachePolicy.None.name
+      if (global.settings.YcacheMacroClassLoader.value == noCache && global.settings.YcachePluginClassLoader.value == noCache) {
+        import scala.reflect.internal.util.ScalaClassLoader.URLClassLoader
+        getClass.getClassLoader match {
+          case cl: URLClassLoader =>
+            try cl.close()
+            catch { case e: Exception => reportException(e) }
+          case _ => ()
+        }
+      }
+    }
+
+    private def reportException(e: Exception): Unit = {
+      val sw = new StringWriter()
+      val pw = new PrintWriter(sw)
+      e.printStackTrace(pw)
+      println(sw)
+      global.reporter.echo(NoPosition, sw.toString)
+    }
+  }
+
+  def configureBasic(): Unit = {
+    global.perRunCaches.recordCache(onCompileFinished)
+  }
+
+  if (global.settings.defines.value.contains("-Doptimus.buildtool.warnings=false"))
+    global.reporter.warning(NoPosition, "-Doptimus.buildtool.warnings=false is deprecated!")
+
+  object alarmConfig {
+    var debug = false
+    var silence = Set.empty[Int]
+  }
+
+  object rewriteConfig {
+    var rewriteCollectionSeq: Boolean = false
+    var rewriteMapValues: Boolean = false
+    var rewriteBreakOutOps = false
+    var rewriteAsyncBreakOutOps = false
+    var rewriteToConversion = false
+    var rewriteVarargsToSeq = false
+    var rewriteMapConcatWiden = false
+    var rewriteNilaryInfix = false
+    var rewritePostfix = false
+    var unitCompanion = false
+    var procedureSyntax = false
+    var autoApplication = false
+    var nilaryOverride = false
+    var anyFormatted = false
+    var any2StringAdd = false
+    var importShadow = false
+    var rewriteCaseClassToFinal = false
+    var intToFloat = false
+    var unsorted = false
+    var xmlLoader = false
+    def anyEnabled = rewriteCollectionSeq || rewriteMapValues || rewriteBreakOutOps || rewriteAsyncBreakOutOps || rewriteToConversion || rewriteVarargsToSeq || rewriteMapConcatWiden || rewriteNilaryInfix || rewritePostfix || unitCompanion || procedureSyntax || autoApplication || nilaryOverride || anyFormatted || any2StringAdd || importShadow || rewriteCaseClassToFinal || intToFloat || unsorted || xmlLoader
+
+    var useOptimusCompat: Boolean = true
+  }
+
+  var slowCompilationWarningThresholdMs = 20 * 1000L
+  var forceLoad: List[String] = Nil
+}
+
+object PublishDefinition {
+  type PublisherType = {
+    def publishRaw(
+        dirPath: Path,
+        alarmType: String,
+        alarmId: Int,
+        alarmMessage: String,
+        positionSource: String,
+        positionLine: Int): Unit
+  }
+}
+'''
+      outDir.resolve('ThresholdProfiler.scala').toFile().text = '''package optimus.tools.scalacplugins.entity
+
+import java.util.regex.Pattern
+
+object ThresholdProfiler {
+  object MessageString {
+    val MsgStart = "[SLOW COMPILATION] "
+    private val MsgMiddle = " took "
+    private val MsgEnd = " seconds to typecheck"
+    private val Regex = (s"${Pattern.quote(MsgStart)}(.*)$MsgMiddle([0-9]+\\\\.?[0-9]*)$MsgEnd").r
+
+    def apply(symbolName: String, durationInSeconds: Double): String =
+      apply(symbolName, f"$durationInSeconds%.2f")
+
+    def apply(symbolName: String, durationInSecondsStr: String): String =
+      s"$MsgStart$symbolName$MsgMiddle$durationInSecondsStr$MsgEnd"
+
+    def unapply(msg: String): Option[(String, Double)] = {
+      if (msg.startsWith(MsgStart)) {
+        msg match {
+          case Regex(symbolName, durationInSeconds) => Some((symbolName, durationInSeconds.toDouble))
+          case _                                    => None
+        }
+      } else None
+    }
+  }
+}
+'''
+    }
+  }
+
+  tasks.named('compileScala') {
+    dependsOn generateBootstrapCompat
+    source = files(
+      fileTree('src/main/scala') {
+        exclude 'optimus/tools/scalacplugins/entity/PluginData.scala'
+        exclude 'optimus/tools/scalacplugins/entity/Profiler.scala'
+      },
+      fileTree("src/main/scala-${scalaBinaryVersion}"),
+      fileTree(generatedCompatDir)
+    )
+  }
+
+  dependencies {
+    implementation dep('scalaCompiler')
+  }
+}
+
+project(':platform-core-macro') {
+  dependencies {
+    implementation project(':platform-alarms')
+    implementation dep('scalaCompiler')
+    implementation dep('scalaReflect')
+    implementation dep('logbackClassic')
+    implementation dep('logbackCore')
+    implementation dep('slf4j')
+    implementation dep('snakeyaml')
+    implementation dep('zookeeper')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + ['-language:experimental.macros']
+  }
+}
+
+project(':platform-stagingplugin') {
+  dependencies {
+    implementation project(':platform-annotations')
+    implementation project(':platform-alarms')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation dep('scalaCompiler')
+  }
+
+  tasks.register('bootstrapPluginJar', Jar) {
+    archiveClassifier = 'bootstrap'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn(':platform-stagingplugin:jar', ':platform-alarms:jar', ':platform-spray-json:jar', ':platform-scala-compat:jar')
+
+    from {
+      zipTree(tasks.named('jar').get().archiveFile.get().asFile)
+    }
+    from {
+      zipTree(project(':platform-alarms').tasks.named('jar').get().archiveFile.get().asFile)
+    }
+    from {
+      zipTree(project(':platform-spray-json').tasks.named('jar').get().archiveFile.get().asFile)
+    }
+    from {
+      zipTree(project(':platform-scala-compat').tasks.named('jar').get().archiveFile.get().asFile)
+    }
+  }
+}
+
+project(':platform-entityplugin') {
+  dependencies {
+    implementation project(':platform-alarms')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-stagingplugin')
+    implementation dep('config')
+    implementation dep('scalaCompiler')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    dependsOn ':platform-stagingplugin:bootstrapPluginJar'
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + ['-language:postfixOps']
+
+    doFirst {
+      def pluginJar = project(':platform-stagingplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def pluginArgs = ["-Xplugin:${pluginJar.absolutePath}".toString()]
+      scalaCompileOptions.additionalParameters =
+        ((scalaCompileOptions.additionalParameters ?: []) + pluginArgs).collect { it.toString() }
+    }
+  }
+
+  tasks.register('bootstrapPluginJar', Jar) {
+    archiveClassifier = 'bootstrap'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn(':platform-entityplugin:jar', ':platform-stagingplugin:bootstrapPluginJar', ':platform-annotations:jar', ':platform-alarms:jar', ':platform-spray-json:jar', ':platform-scala-compat:jar')
+
+    from { zipTree(tasks.named('jar').get().archiveFile.get().asFile) }
+    from { zipTree(project(':platform-stagingplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile) }
+    from { zipTree(project(':platform-annotations').tasks.named('jar').get().archiveFile.get().asFile) }
+    from { zipTree(project(':platform-alarms').tasks.named('jar').get().archiveFile.get().asFile) }
+    from { zipTree(project(':platform-spray-json').tasks.named('jar').get().archiveFile.get().asFile) }
+    from { zipTree(project(':platform-scala-compat').tasks.named('jar').get().archiveFile.get().asFile) }
+  }
+}
+
+project(':platform-utils') {
+  dependencies {
+    implementation project(':platform-annotations')
+    implementation project(':platform-alarms')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-stagingplugin')
+    implementation dep('args4j')
+    implementation dep('caffeine')
+    implementation dep('commonsIo')
+    implementation dep('commonsText')
+    implementation dep('guava')
+    implementation dep('hkdf')
+    implementation dep('javaxActivation')
+    implementation dep('javaxMail')
+    implementation dep('jettison')
+    implementation dep('logbackClassic')
+    implementation dep('opencsv')
+    implementation dep('curator')
+    implementation dep('nettyHandler')
+    implementation dep('nettyTransport')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaCompiler')
+    implementation dep('slf4j')
+    implementation dep('zookeeper')
+    implementation dep('zstdJni')
+  }
+
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.scala.srcDir generatedCompatDir
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def outDir = generatedCompatDir.get().asFile.toPath().resolve('com/ms/infra/kerberos/configuration')
+      java.nio.file.Files.createDirectories(outDir)
+      outDir.resolve('MSKerberosConfiguration.scala').toFile().text = '''package com.ms.infra.kerberos.configuration
+
+class MSKerberosConfiguration {
+  def setClientConfiguration(): Unit = ()
+  def getAppConfigEntryCache: MSKerberosConfiguration.AppConfigEntryCache = new MSKerberosConfiguration.AppConfigEntryCache
+  def getLibraryConfigurations: MSKerberosConfiguration.LibraryConfigurations = new MSKerberosConfiguration.LibraryConfigurations
+}
+
+object MSKerberosConfiguration {
+  def getDefault: MSKerberosConfiguration = new MSKerberosConfiguration
+
+  class AppConfigEntryCache {
+    def addEntries(name: String, entry: javax.security.auth.login.AppConfigurationEntry): Unit = ()
+  }
+
+  class LibraryConfigurations {
+    def getUserPrincipal: String = System.getProperty("user.name", "user")
+  }
+}
+'''
+      def loggerDir = generatedCompatDir.get().asFile.toPath().resolve('msjava/slf4jutils/scalalog')
+      java.nio.file.Files.createDirectories(loggerDir)
+      loggerDir.resolve('Logger.scala').toFile().text = '''package msjava.slf4jutils.scalalog
+
+final class Logger(private val underlying: org.slf4j.Logger, intercept: Option[Intercept] = None) {
+  def javaLogger: org.slf4j.Logger = underlying
+  def info(msg: => String): Unit = if (underlying.isInfoEnabled) underlying.info(msg)
+  def info(msg: => String, t: Throwable): Unit = if (underlying.isInfoEnabled) underlying.info(msg, t)
+  def info(format: String, arg1: Any, arg2: Any): Unit = if (underlying.isInfoEnabled) underlying.info(format, arg1.asInstanceOf[AnyRef], arg2.asInstanceOf[AnyRef])
+  def info(format: String, arg1: Any, arg2: Any, arg3: Any): Unit = if (underlying.isInfoEnabled) underlying.info(format, Array(arg1, arg2, arg3).map(_.asInstanceOf[AnyRef]): _*)
+  def warn(msg: => String): Unit = if (underlying.isWarnEnabled) underlying.warn(msg)
+  def warn(msg: => String, t: Throwable): Unit = if (underlying.isWarnEnabled) underlying.warn(msg, t)
+  def warn(format: String, arg1: String, arg2: String): Unit = if (underlying.isWarnEnabled) underlying.warn(format, arg1, arg2)
+  def error(msg: => String): Unit = if (underlying.isErrorEnabled) underlying.error(msg)
+  def error(msg: => String, t: Throwable): Unit = if (underlying.isErrorEnabled) underlying.error(msg, t)
+  def debug(msg: => String): Unit = if (underlying.isDebugEnabled) underlying.debug(msg)
+  def debug(msg: => String, t: Throwable): Unit = if (underlying.isDebugEnabled) underlying.debug(msg, t)
+  def trace(msg: => String): Unit = if (underlying.isTraceEnabled) underlying.trace(msg)
+  def trace(msg: => String, t: Throwable): Unit = if (underlying.isTraceEnabled) underlying.trace(msg, t)
+}
+
+trait Intercept
+'''
+    }
+  }
+  tasks.named('compileScala') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileJava') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:postfixOps',
+        '-language:existentials'
+      ]
+  }
+}
+
+project(':platform-breadcrumbs') {
+  dependencies {
+    implementation project(':platform-core-macro')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-utils')
+    implementation dep('args4j')
+    implementation dep('caffeine')
+    implementation dep('curator')
+    implementation dep('guava')
+    implementation dep('httpclient')
+    implementation dep('jacksonModuleScala')
+    implementation dep('kafkaClients')
+    implementation dep('logbackClassic')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaCompiler')
+    implementation dep('sprayJson')
+    implementation dep('slf4j')
+    implementation dep('snakeyaml')
+    implementation dep('zookeeper')
+  }
+
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.scala.srcDir generatedCompatDir
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def root = generatedCompatDir.get().asFile.toPath()
+      def uuidDir = root.resolve('msjava/base/util/uuid')
+      java.nio.file.Files.createDirectories(uuidDir)
+      uuidDir.resolve('MSUuid.scala').toFile().text = '''package msjava.base.util.uuid
+
+final class MSUuid private (private val uuid: java.util.UUID) extends Comparable[MSUuid] with Serializable {
+  def this() = this(java.util.UUID.randomUUID())
+  def this(secure: Boolean) = this(java.util.UUID.randomUUID())
+  def this(value: String) = this(java.util.UUID.fromString(value))
+  def this(bytes: Array[Byte]) = this(java.util.UUID.nameUUIDFromBytes(bytes))
+  def this(bytes: Array[Byte], secure: Boolean) = this(bytes)
+  def this(tpe: MSUuid.UuidType.UuidType, secure: Boolean) = this(java.util.UUID.randomUUID())
+  def asBytes(): Array[Byte] = {
+    val buffer = java.nio.ByteBuffer.allocate(16)
+    buffer.putLong(uuid.getMostSignificantBits)
+    buffer.putLong(uuid.getLeastSignificantBits)
+    buffer.array()
+  }
+  def asString(): String = uuid.toString
+  def asDCEString(): String = uuid.toString
+  def isTrueBase64(): Boolean = false
+  override def toString: String = uuid.toString
+  override def equals(other: Any): Boolean = other match {
+    case that: MSUuid => uuid == that.uuid
+    case _            => false
+  }
+  override def hashCode: Int = uuid.hashCode
+  override def compareTo(that: MSUuid): Int = toString.compareTo(that.toString)
+}
+
+object MSUuid {
+  object UuidType extends Enumeration {
+    type UuidType = Value
+    val Type4 = Value
+  }
+  def generateJavaUUID(): java.util.UUID = java.util.UUID.randomUUID()
+}
+'''
+      def procDir = root.resolve('msjava/tools/util')
+      java.nio.file.Files.createDirectories(procDir)
+      procDir.resolve('MSProcess.scala').toFile().text = '''package msjava.tools.util
+
+object MSProcess {
+  def getPID: Long = ProcessHandle.current().pid()
+}
+'''
+      def ioDir = root.resolve('msjava/base/io')
+      java.nio.file.Files.createDirectories(ioDir)
+      ioDir.resolve('IOUtils.scala').toFile().text = '''package msjava.base.io
+
+import java.io.Closeable
+
+object IOUtils {
+  def closeQuietly(closeable: Closeable): Unit =
+    if (closeable != null) try closeable.close() catch { case _: Throwable => () }
+  def readBytes(in: java.io.InputStream): Array[Byte] = in.readAllBytes()
+  def copy(in: java.io.InputStream, out: java.io.OutputStream, bufferSize: Int): Long = {
+    val buffer = new Array[Byte](bufferSize)
+    var total = 0L
+    var read = in.read(buffer)
+    while (read != -1) {
+      out.write(buffer, 0, read)
+      total += read
+      read = in.read(buffer)
+    }
+    total
+  }
+}
+'''
+      def eaioDir = root.resolve('com/eaio/uuid')
+      java.nio.file.Files.createDirectories(eaioDir)
+      eaioDir.resolve('UUIDGen.scala').toFile().text = '''package com.eaio.uuid
+
+object UUIDGen {
+  def getClockSeqAndNode: Long = java.util.UUID.randomUUID().getLeastSignificantBits
+  def newTime(): Long = System.currentTimeMillis()
+}
+'''
+      def base64Dir = root.resolve('net/iharder/base64')
+      java.nio.file.Files.createDirectories(base64Dir)
+      base64Dir.resolve('Base64.scala').toFile().text = '''package net.iharder.base64
+
+object Base64 {
+  val DONT_GUNZIP: Int = 0
+  def decode(s: String, options: Int): Array[Byte] = java.util.Base64.getDecoder.decode(s)
+  def encodeBytes(bytes: Array[Byte]): String = java.util.Base64.getEncoder.encodeToString(bytes)
+  def encodeBytes(bytes: Array[Byte], options: Int): String = encodeBytes(bytes)
+}
+'''
+      def zkClientDir = root.resolve('com/ms/zookeeper/clientutils')
+      java.nio.file.Files.createDirectories(zkClientDir)
+      java.nio.file.Files.deleteIfExists(zkClientDir.resolve('ZkEnv.scala'))
+      zkClientDir.resolve('ZkEnv.java').toFile().text = '''package com.ms.zookeeper.clientutils;
+
+public enum ZkEnv {
+  dev,
+  prod,
+  qa,
+  uat;
+
+  public String nameLowerCase() {
+    return name();
+  }
+}
+'''
+      def slrDir = root.resolve('msjava/base/slr/internal')
+      java.nio.file.Files.createDirectories(slrDir)
+      slrDir.resolve('ServiceEnvironment.scala').toFile().text = '''package msjava.base.slr.internal
+
+final class ServiceEnvironment(val environmentName: String) extends Serializable {
+  def name: String = environmentName
+  override def toString: String = environmentName
+}
+
+object ServiceEnvironment {
+  val dev: ServiceEnvironment = new ServiceEnvironment("dev")
+  val local: ServiceEnvironment = new ServiceEnvironment("local")
+  val prod: ServiceEnvironment = new ServiceEnvironment("prod")
+  val qa: ServiceEnvironment = new ServiceEnvironment("qa")
+  val uat: ServiceEnvironment = new ServiceEnvironment("uat")
+}
+'''
+      def utilDir = root.resolve('msjava/base/util/internal')
+      java.nio.file.Files.createDirectories(utilDir)
+      utilDir.resolve('SystemPropertyUtils.scala').toFile().text = '''package msjava.base.util.internal
+
+object SystemPropertyUtils {
+  def getBoolean(name: String, defaultValue: Boolean, logger: Any): Boolean =
+    sys.props.get(name).map(_.toBoolean).getOrElse(defaultValue)
+}
+'''
+      def zkDir = root.resolve('msjava/zkapi')
+      java.nio.file.Files.createDirectories(zkDir)
+      zkDir.resolve('ZkaApi.scala').toFile().text = '''package msjava.zkapi
+
+trait PropertySource extends java.io.Closeable {
+  def getProperty(property: String): AnyRef
+}
+
+final class ZkaAttr private (val name: String)
+object ZkaAttr {
+  val KERBEROS: ZkaAttr = new ZkaAttr("kerberos")
+}
+
+final class ZkaConfig private (val uri: String) {
+  def attr(attr: ZkaAttr, value: Boolean): ZkaConfig = this
+}
+object ZkaConfig {
+  def fromURI(uri: String): ZkaConfig = new ZkaConfig(uri)
+}
+
+object ZkaFactory {
+  def createZkaContext(config: ZkaConfig): msjava.zkapi.internal.ZkaContext = new msjava.zkapi.internal.ZkaContext(config)
+  def newCurator(config: ZkaConfig): org.apache.curator.framework.CuratorFramework = null
+}
+'''
+      def zkiDir = root.resolve('msjava/zkapi/internal')
+      java.nio.file.Files.createDirectories(zkiDir)
+      zkiDir.resolve('ZkaInternal.scala').toFile().text = '''package msjava.zkapi.internal
+
+import java.util.{HashMap, Map => JMap}
+import msjava.base.slr.internal.ServiceEnvironment
+import msjava.zkapi.PropertySource
+import msjava.zkapi.ZkaConfig
+
+final class ZkaData(private val raw: JMap[String, Object] = new HashMap[String, Object]) {
+  def get(key: String): Object = raw.get(key)
+  def getRawMap(): JMap[String, Object] = raw
+}
+
+object ZkaData {
+  def fromBytes(bytes: Array[Byte]): ZkaData = new ZkaData()
+}
+
+final class ZkaContext(val config: ZkaConfig) extends java.io.Closeable {
+  def getCurator: org.apache.curator.framework.CuratorFramework = null
+  def getRootNode: String = "/"
+  def getData(childPath: String): ZkaData = new ZkaData()
+  def getEnvironment: ServiceEnvironment = new ServiceEnvironment(config.uri)
+  override def close(): Unit = ()
+}
+
+object ZkaContext {
+  def contextForSubPath(context: ZkaContext, path: String): ZkaContext = context
+}
+
+final class ZkaPropertySource(prefix: String, context: ZkaContext) extends PropertySource {
+  override def getProperty(property: String): AnyRef = null
+  override def close(): Unit = ()
+}
+'''
+      def netflixDir = root.resolve('com/netflix/config')
+      java.nio.file.Files.createDirectories(netflixDir)
+      netflixDir.resolve('WatchedUpdateListener.scala').toFile().text = '''package com.netflix.config
+
+trait WatchedUpdateListener
+'''
+    }
+  }
+  tasks.named('compileScala') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileJava') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:postfixOps'
+      ]
+  }
+}
+
+project(':platform-core') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/java')
+
+  sourceSets.main.java.srcDir generatedCompatDir
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def outDir = generatedCompatDir.get().asFile.toPath().resolve('optimus/excel')
+      java.nio.file.Files.createDirectories(outDir)
+      outDir.resolve('ParseResult.java').toFile().text = '''package optimus.excel;
+
+import optimus.excel.input.InvalidHandleInfo;
+
+public final class ParseResult {
+  private final Object result;
+  private final InvalidHandleInfo.ParamType paramType;
+  private final boolean hasInvalidHandles;
+  private final Object invalidHandles;
+
+  public ParseResult(
+      Object result,
+      InvalidHandleInfo.ParamType paramType,
+      boolean hasInvalidHandles,
+      Object invalidHandles) {
+    this.result = result;
+    this.paramType = paramType;
+    this.hasInvalidHandles = hasInvalidHandles;
+    this.invalidHandles = invalidHandles;
+  }
+
+  public Object result() { return result; }
+  public InvalidHandleInfo.ParamType paramType() { return paramType; }
+  public boolean hasInvalidHandles() { return hasInvalidHandles; }
+  public Object invalidHandles() { return invalidHandles; }
+}
+'''
+    }
+  }
+
+  tasks.named('compileJava') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    exclude 'intellij/only/**'
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:existentials',
+        '-language:postfixOps'
+      ]
+  }
+
+  dependencies {
+    implementation project(':gsf-breadcrumbs')
+    api project(':platform-alarms')
+    implementation project(':platform-annotations')
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-collections')
+    implementation project(':platform-core-config')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-debugger')
+    implementation project(':platform-entityagent')
+    implementation project(':platform-inputs')
+    implementation project(':platform-instrumentation')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-utils')
+    implementation project(':platform-stagingplugin')
+    implementation dep('args4j')
+    implementation dep('asm')
+    implementation dep('asmAnalysis')
+    implementation dep('asmCommons')
+    implementation dep('asmTree')
+    implementation dep('asmUtil')
+    implementation dep('caffeine')
+    implementation dep('commonsIo')
+    implementation dep('commonsLang3')
+    implementation dep('commonsMath3')
+    implementation dep('commonsText')
+    implementation dep('fastutil')
+    implementation dep('guava')
+    implementation dep('jacksonDatabind')
+    implementation dep('jacksonDatatypeJsr310')
+    implementation dep('jacksonModuleScala')
+    implementation dep('jna')
+    implementation dep('jibCore')
+    implementation dep('jodaTime')
+    implementation dep('logbackClassic')
+    implementation dep('metricsCore')
+    implementation dep('opencsv')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaJava8Compat')
+    implementation dep('scalaCompiler')
+    implementation dep('scalaReflect')
+    implementation dep('scalaXml')
+    implementation dep('sprayJson')
+    implementation dep('slf4j')
+    implementation dep('springCore')
+    implementation dep('typesafeConfig')
+  }
+}
+
+project(':platform-core-config') {
+  tasks.named('compileScala', ScalaCompile).configure {
+    exclude 'optimus/platform/tests/**'
+  }
+
+  dependencies {
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-stagingplugin')
+  }
+}
+
+project(':platform-debugger') {
+  dependencies {
+    implementation dep('jacksonDatabind')
+    implementation dep('jacksonModuleScala')
+  }
+}
+
+project(':platform-entityagent') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/java')
+
+  sourceSets {
+    main {
+      java {
+        srcDir 'src/main/loom-off'
+        srcDir generatedCompatDir
+      }
+    }
+  }
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def outDir = generatedCompatDir.get().asFile.toPath().resolve('optimus/debug')
+      java.nio.file.Files.createDirectories(outDir)
+      outDir.resolve('InstrumentedSystem.java').toFile().text = '''package optimus.debug;
+
+import java.util.function.IntConsumer;
+
+public final class InstrumentedSystem {
+  public static IntConsumer callback;
+
+  private InstrumentedSystem() {}
+
+  public static void exitPrefix(int status) {
+    if (callback != null) callback.accept(status);
+  }
+}
+'''
+      outDir.resolve('InstrumentedExceptionCtor.java').toFile().text = '''package optimus.debug;
+
+import java.util.function.Consumer;
+
+public final class InstrumentedExceptionCtor {
+  public static Consumer<Exception> callback;
+
+  private InstrumentedExceptionCtor() {}
+
+  public static void exceptionInitializing(Object exception) {
+    if (callback != null && exception instanceof Exception) callback.accept((Exception) exception);
+  }
+}
+'''
+      outDir.resolve('InstrumentedModuleCtor.java').toFile().text = '''package optimus.debug;
+
+public final class InstrumentedModuleCtor {
+  public interface Callback { void accept(Object value); }
+  public static Callback callback;
+
+  private InstrumentedModuleCtor() {}
+
+  public static void trigger(Object value) { if (callback != null) callback.accept(value); }
+}
+'''
+      outDir.resolve('InstrumentedNotRTFunction.java').toFile().text = '''package optimus.debug;
+
+public final class InstrumentedNotRTFunction {
+  public interface Callback { void run(); }
+  public static Callback callback;
+
+  private InstrumentedNotRTFunction() {}
+
+  public static void trigger() { if (callback != null) callback.run(); }
+}
+'''
+      outDir.resolve('InstrumentedEquals.java').toFile().text = '''package optimus.debug;
+
+public final class InstrumentedEquals {
+  public static boolean isBadEquality = false;
+
+  private InstrumentedEquals() {}
+  public static void enterReporting() { isBadEquality = false; }
+  public static void exitReporting() {}
+}
+'''
+    }
+  }
+
+  tasks.named('compileJava') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  dependencies {
+    implementation dep('asm')
+    implementation dep('asmAnalysis')
+    implementation dep('asmCommons')
+    implementation dep('asmTree')
+    implementation dep('asmUtil')
+    implementation dep('javassist')
+  }
+}
+
+project(':platform-instrumentation') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/java')
+
+  sourceSets.main.java.srcDir generatedCompatDir
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def outDir = generatedCompatDir.get().asFile.toPath().resolve('one/profiler')
+      java.nio.file.Files.createDirectories(outDir)
+      outDir.resolve('AsyncProfiler.java').toFile().text = '''package one.profiler;
+
+import java.util.function.Function;
+
+public class AsyncProfiler {
+  private static final AsyncProfiler INSTANCE = new AsyncProfiler();
+
+  public static AsyncProfiler getInstance() { return INSTANCE; }
+  public static double testIgnored(int count) { return Double.NaN; }
+
+  public void addCustomEventType(int offset, String name, String valueType) {}
+  public void recordDeferred(int interval, int count) {}
+  public long saveString(String value) { return value == null ? 0L : value.hashCode(); }
+  public void recordCustomEvent(int offset, double valueD, long valueL, long ptr) {}
+  public long getMethodID(Class<?> cls, String method, String sig, boolean isStatic) { return 0L; }
+  public long getAwaitDataAddress() { return 0L; }
+  public int initAwaitData(int slots) { return 0; }
+  public long saveAwaitFrames(int skip, long[] ids, int nids) { return 0L; }
+  public void externalContext(long ctx, String shmPath) {}
+  public long[] getInternals() { return new long[0]; }
+  public long getSamples() { return 0L; }
+  public String execute(String cmd) { return ""; }
+  public String dumpFlat(int maxMethods) { return ""; }
+  public String dumpTraces(int maxTraces) { return ""; }
+  public String dumpCollapsed(Counter counter) { return ""; }
+}
+'''
+      outDir.resolve('Counter.java').toFile().text = '''package one.profiler;
+
+public enum Counter {
+  TOTAL
+}
+'''
+    }
+  }
+
+  tasks.named('compileScala') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileJava') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:postfixOps'
+      ]
+  }
+
+  dependencies {
+    implementation project(':platform-alarms')
+    implementation project(':platform-annotations')
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-entityagent')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-utils')
+    implementation dep('args4j')
+    implementation dep('caffeine')
+    implementation dep('commonsIo')
+    implementation dep('curator')
+    implementation dep('guava')
+    implementation dep('httpclient')
+    implementation dep('jacksonDatabind')
+    implementation dep('jacksonModuleScala')
+    implementation dep('jsoniterScalaCore')
+    implementation dep('jsoniterScalaMacros')
+    implementation dep('kafka')
+    implementation dep('kafkaClients')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('slf4j')
+    implementation dep('sprayJson')
+    implementation dep('typesafeConfig')
+    implementation dep('zookeeper')
+    implementation dep('zstdJni')
+  }
+}
+
+project(':gsf-breadcrumbs') {
+  dependencies {
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-scala-compat')
+    implementation dep('sprayJson')
+  }
+}
+
+project(':platform-inputs') {
+  dependencies {
+    implementation dep('guava')
+  }
+}
+
+project(':platform-collections') {
+  dependencies {
+    implementation project(':platform-scala-compat')
+    implementation dep('scalaCompiler')
+    implementation dep('slf4j')
+  }
+}
+
+project(':platform-versioning-runtime') {
+  dependencies {
+    implementation project(':platform-annotations')
+    implementation project(':platform-core')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-core')
+    implementation project(':platform-dal-environment')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-utils')
+    implementation dep('protobufJava')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('slf4j')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + ['-language:postfixOps']
+  }
+}
+
+project(':silverking-utils') {
+  dependencies {
+    implementation dep('guava')
+    implementation dep('slf4j')
+  }
+}
+
+project(':silverking') {
+  apply plugin: 'com.google.protobuf'
+
+  sourceSets.main.proto.srcDir 'src/main/resources'
+
+  sourceSets {
+    main {
+      scala.srcDir 'src/main/java'
+      scala.srcDir layout.buildDirectory.dir('generated/sources/proto/main/java')
+      java.srcDirs = []
+    }
+  }
+
+  protobuf {
+    protoc { artifact = dep('protobufProtoc') }
+  }
+
+  dependencies {
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-utils')
+    implementation project(':silverking-utils')
+    implementation dep('args4j')
+    implementation dep('awsJavaSdkEc2')
+    implementation dep('byteBuddy')
+    implementation dep('caffeine')
+    implementation dep('commonsCompress')
+    implementation dep('commonsIo')
+    implementation dep('curator')
+    implementation dep('fastutil')
+    implementation dep('guava')
+    implementation dep('hibernateValidator')
+    implementation dep('jacksonDatabind')
+    implementation dep('jacksonDataformatYaml')
+    implementation dep('jgrapht')
+    implementation dep('jline')
+    implementation dep('lz4')
+    implementation dep('nettyHandler')
+    implementation dep('nettyTransport')
+    implementation dep('objenesis')
+    implementation dep('protobufJava')
+    implementation dep('slf4j')
+    implementation dep('zookeeper')
+  }
+}
+
+project(':platform-dal-environment') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.scala.srcDir generatedCompatDir
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def root = generatedCompatDir.get().asFile.toPath()
+      def hdomDir = root.resolve('msjava/hdom')
+      java.nio.file.Files.createDirectories(hdomDir)
+      hdomDir.resolve('Hdom.scala').toFile().text = '''package msjava.hdom
+
+import java.util.{ArrayList, List => JList}
+
+final class Attribute(private val name: String, private val value: String) {
+  def getName: String = name
+  def getValue: String = value
+  def getValueAsInt(): Int = try value.toInt catch { case _: NumberFormatException => 0 }
+}
+
+trait Node {
+  def getName: String
+  def getText: String
+  def getNodeValue: String = getText
+  def setNodeValue(value: String): Unit = ()
+  def detach(): Unit = ()
+}
+
+final class Element(private val name: String, private var text: String = "") extends Node {
+  private val children = new ArrayList[Element]()
+  private val attributes = new ArrayList[Attribute]()
+  def getName: String = name
+  def getText: String = text
+  def setText(value: String): Unit = text = value
+  def setValue(value: String): Unit = text = value
+  override def setNodeValue(value: String): Unit = text = value
+  def getValueAsString(): String = text
+  def getAttributeValue(name: String): String = null
+  def getChildText(name: String): String = null
+  def getAttribute(name: String): Attribute = null
+  def getChildCount: Int = children.size()
+  def getChildren(): JList[Element] = children
+  def getChildren(childName: String): JList[Element] = {
+    val out = new ArrayList[Element]()
+    val it = children.iterator()
+    while (it.hasNext) {
+      val child = it.next()
+      if (child.getName == childName) out.add(child)
+    }
+    out
+  }
+  def getAttributes: JList[Attribute] = attributes
+  def addContent(node: Node): Unit = node match { case e: Element => children.add(e); case _ => () }
+  def setContent(nodes: JList[Node]): Unit = {
+    children.clear()
+    val it = nodes.iterator()
+    while (it.hasNext) it.next() match { case e: Element => children.add(e); case _ => () }
+  }
+}
+
+final class Document(private val root: Element) {
+  def getRootElement: Element = root
+}
+'''
+      def inputDir = root.resolve('msjava/hdom/input')
+      java.nio.file.Files.createDirectories(inputDir)
+      inputDir.resolve('SAXBuilder.scala').toFile().text = '''package msjava.hdom.input
+
+import java.io.InputStream
+import msjava.hdom.Document
+import msjava.hdom.Element
+
+final class SAXBuilder {
+  def build(in: InputStream): Document = new Document(new Element("root"))
+}
+'''
+      def outputDir = root.resolve('msjava/hdom/output')
+      java.nio.file.Files.createDirectories(outputDir)
+      outputDir.resolve('XMLOutputter.scala').toFile().text = '''package msjava.hdom.output
+
+final class XMLOutputter {
+  def setIndent(indent: String): Unit = ()
+  def setNewlines(newlines: Boolean): Unit = ()
+  def setLineSeparator(lineSeparator: String): Unit = ()
+  def setTextNormalize(textNormalize: Boolean): Unit = ()
+  def setOmitEncoding(omitEncoding: Boolean): Unit = ()
+  def setOmitDeclaration(omitDeclaration: Boolean): Unit = ()
+  def outputString(value: Any): String = String.valueOf(value)
+  def output(value: Any, writer: java.io.Writer): Unit = writer.write(outputString(value))
+}
+'''
+      def xpathDir = root.resolve('msjava/hdom/xpath')
+      java.nio.file.Files.createDirectories(xpathDir)
+      xpathDir.resolve('HDOMXPathUtils.scala').toFile().text = '''package msjava.hdom.xpath
+
+import java.util.{Collections, List => JList}
+import msjava.hdom.Document
+import msjava.hdom.Element
+import msjava.msxml.xpath.MSXPathExpression
+
+object HDOMXPathUtils {
+  def getAllNodes(expression: MSXPathExpression, document: Document): JList[Element] = Collections.emptyList[Element]()
+  def getFirstElement(expression: MSXPathExpression, document: Document): Element = document.getRootElement
+}
+'''
+      def msxmlDir = root.resolve('msjava/msxml/xpath')
+      java.nio.file.Files.createDirectories(msxmlDir)
+      msxmlDir.resolve('MSXPath.scala').toFile().text = '''package msjava.msxml.xpath
+
+final class MSXPathExpression(val expression: String)
+
+object MSXPathUtils {
+  def compile(expression: String): MSXPathExpression = new MSXPathExpression(expression)
+}
+'''
+      def exceptionDir = root.resolve('optimus/exceptions')
+      java.nio.file.Files.createDirectories(exceptionDir)
+      exceptionDir.resolve('RTExceptionTrait.scala').toFile().text = '''package optimus.exceptions
+
+trait RTExceptionTrait
+'''
+      def annDir = root.resolve('optimus/platform')
+      java.nio.file.Files.createDirectories(annDir)
+      annDir.resolve('BootstrapEntityAnnotations.scala').toFile().text = '''package optimus.platform
+
+import scala.annotation.StaticAnnotation
+
+class stored extends StaticAnnotation
+class entity extends StaticAnnotation
+class embeddable extends StaticAnnotation
+'''
+      def utilDir = root.resolve('optimus/dsi/util')
+      java.nio.file.Files.createDirectories(utilDir)
+      utilDir.resolve('HashMap7.scala').toFile().text = '''package optimus.dsi.util
+
+class HashMap7[K, V]() extends java.util.HashMap[K, V] {
+  def this(initialCapacity: Int) = this()
+  def this(initialCapacity: Int, loadFactor: Float) = this()
+}
+'''
+      def zkDir = root.resolve('msjava/zkapi')
+      java.nio.file.Files.createDirectories(zkDir)
+      zkDir.resolve('ZkaDirectoryWatcher.scala').toFile().text = '''package msjava.zkapi
+
+final class ZkaDirectoryWatcher
+'''
+      def watchtowerDir = root.resolve('msjava/base/event/publication/watchtower')
+      java.nio.file.Files.createDirectories(watchtowerDir)
+      watchtowerDir.resolve('WatchTowerEvent.scala').toFile().text = '''package msjava.base.event.publication.watchtower
+
+trait WatchTowerEvent
+
+final class SimpleWatchTowerEvent(
+    id: String,
+    eventType: String,
+    payload: java.util.Map[String, String],
+    instanceName: String)
+    extends WatchTowerEvent
+'''
+    }
+  }
+
+  tasks.named('compileScala') {
+    dependsOn 'generateBootstrapCompat'
+  }
+
+  dependencies {
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-core-config')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-stagingplugin')
+    implementation project(':platform-utils')
+    implementation dep('config')
+    implementation dep('curator')
+    implementation dep('scalaParallelCollections')
+    implementation dep('sprayJson')
+    implementation dep('zookeeper')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:implicitConversions',
+        '-language:postfixOps'
+      ]
+  }
+}
+
+project(':platform-dal-core') {
+  dependencies {
+    implementation project(':platform-annotations')
+    implementation project(':platform-alarms')
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-collections')
+    implementation project(':platform-core')
+    implementation project(':platform-core-config')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-environment')
+    implementation project(':platform-entityagent')
+    implementation project(':platform-entityplugin')
+    implementation project(':platform-instrumentation')
+    implementation project(':platform-scala-compat')
+    implementation project(':silverking')
+    implementation project(':platform-stagingplugin')
+    implementation project(':platform-utils')
+    implementation dep('commonsCodec')
+    implementation dep('commonsLang3')
+    implementation dep('curator')
+    implementation dep('guava')
+    implementation dep('guice')
+    implementation dep('jacksonDatabind')
+    implementation dep('jacksonModuleScala')
+    implementation dep('kafkaClients')
+    implementation dep('logbackClassic')
+    implementation dep('protobufJava')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaCompiler')
+    implementation dep('scalaParallelCollections')
+    implementation dep('scalaXml')
+    implementation dep('slf4j')
+    implementation dep('sprayJson')
+    implementation dep('zookeeper')
+  }
+
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/java')
+  def generatedScalaCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.java.srcDir generatedCompatDir
+  sourceSets.main.scala.srcDir generatedScalaCompatDir
+  sourceSets {
+    main {
+      scala.srcDir 'src/main/java'
+      scala.srcDir generatedCompatDir
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/AdminCommandProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/BasicProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/CommandAppNameTag.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/CommandLocation.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/CommandProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/EnumerateCommandProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/EventCommandProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/GetCommandProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/IsEntitledProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/MessagesProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/NotificationProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/PersistentEntitiesWithTemporalContext.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/PropertyMapProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/ProtoFileProperties.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/PubSubProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/QueryEntityMetadataProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/QueryProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/QueryResultSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/RolesetSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/TemporalitySerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/UnitOfWorkSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/VersioningProtoSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/bitemporal/proto/WriteCommandProtoSerialization.scala'
+      scala.exclude 'optimus/dsi/base/StorablePayloadKey.scala'
+      scala.exclude 'optimus/platform/dsi/expressions/proto/ExpressionDecoder.scala'
+      scala.exclude 'optimus/platform/dsi/expressions/proto/ExpressionEncoder.scala'
+      scala.exclude 'optimus/platform/dsi/expressions/proto/ExpressionSerialization.scala'
+      scala.exclude 'optimus/platform/dsi/prc/bitemporal/serde/DSIQueryTemporalitySerialization.scala'
+      scala.exclude 'optimus/platform/dsi/prc/cache/NonTemporalPrcKey.scala'
+      scala.exclude 'optimus/platform/dsi/prc/cache/NonTemporalPrcKeySerialization.scala'
+      scala.exclude 'optimus/platform/dsi/prc/cache/PrcUserOptsSerializer.scala'
+      scala.exclude 'optimus/platform/dsi/prc/session/PrcClientSessionSerialization.scala'
+      scala.exclude 'optimus/platform/runtime/OptimusCompositeLeaderElectorClient.scala'
+      scala.exclude 'optimus/platform/runtime/OptimusVersioningZkClient.scala'
+      java.srcDirs = []
+    }
+  }
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    outputs.dir(generatedScalaCompatDir)
+    doLast {
+      delete generatedCompatDir
+      delete generatedScalaCompatDir
+      def root = generatedCompatDir.get().asFile.toPath()
+      def scalaRoot = generatedScalaCompatDir.get().asFile.toPath()
+
+      def skSecDir = root.resolve('com/ms/silverking/net/security')
+      java.nio.file.Files.createDirectories(skSecDir)
+      skSecDir.resolve('AuthenticationFailedAction.java').toFile().text = '''package com.ms.silverking.net.security;
+
+public enum AuthenticationFailedAction {
+  THROW_NON_RETRYABLE,
+  THROW_RETRYABLE
+}
+'''
+      skSecDir.resolve('AuthenticationResult.java').toFile().text = '''package com.ms.silverking.net.security;
+
+public class AuthenticationResult {
+  private final boolean failed;
+  public final String authenticatedId;
+  public final Throwable cause;
+
+  public AuthenticationResult(boolean failed, String authenticatedId, Throwable cause) {
+    this.failed = failed;
+    this.authenticatedId = authenticatedId;
+    this.cause = cause;
+  }
+
+  public boolean isFailed() { return failed; }
+}
+'''
+      skSecDir.resolve('Authenticator.java').toFile().text = '''package com.ms.silverking.net.security;
+
+import java.net.Socket;
+
+public abstract class Authenticator {
+  public static final String authImplProperty = "com.ms.silverking.net.security.AuthImplSKDef";
+  public String toSKDef() { return getClass().getName(); }
+  public static void setAuthenticator(String def) {}
+  public static boolean isNoopAuthenticator() { return false; }
+  public abstract String getName();
+  public abstract Authenticator createLocalCopy();
+  public abstract AuthenticationFailedAction onAuthTimeout(boolean serverside);
+  public abstract AuthenticationResult syncAuthenticate(Socket unauthNetwork, boolean serverside, int timeoutMillis);
+
+  public static AuthenticationResult createAuthSuccessResult(String authenticatedId) {
+    return new AuthenticationResult(false, authenticatedId, null);
+  }
+
+  public static AuthenticationResult createAuthFailResult(AuthenticationFailedAction action, Throwable cause) {
+    return new AuthenticationResult(true, null, cause);
+  }
+}
+'''
+
+      def skTextDir = root.resolve('com/ms/silverking/text')
+      java.nio.file.Files.createDirectories(skTextDir)
+      skTextDir.resolve('ObjectDefParser2.java').toFile().text = '''package com.ms.silverking.text;
+
+public final class ObjectDefParser2 {
+  private ObjectDefParser2() {}
+  public static void addParser(Object parser) {}
+}
+'''
+
+      def msnetDir = root.resolve('msjava/msnet')
+      java.nio.file.Files.createDirectories(msnetDir)
+      msnetDir.resolve('MSNetEstablishException.java').toFile().text = '''package msjava.msnet;
+
+public class MSNetEstablishException extends Exception {
+  public MSNetEstablishException(String message) { super(message); }
+  public MSNetEstablishException(String message, Throwable cause) { super(message, cause); }
+}
+'''
+      msnetDir.resolve('AbstractEstablisherHandler.java').toFile().text = '''package msjava.msnet;
+
+import java.net.Socket;
+
+public final class AbstractEstablisherHandler {
+  private AbstractEstablisherHandler() {}
+  public static String kerberosAuth(Socket unauthNetwork, boolean serverside, int timeoutInMillis) {
+    return System.getProperty("user.name", "unknown");
+  }
+}
+'''
+      msnetDir.resolve('MSNetInetAddressImpl.java').toFile().text = '''package msjava.msnet;
+
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+
+public interface MSNetInetAddressImpl {
+  InetSocketAddress getInetSocketAddress();
+  boolean isValid();
+  int getPort();
+  String getHost();
+  InetAddress getInetAddress();
+  String getAddressString();
+  void resolve();
+}
+'''
+      msnetDir.resolve('MSNetInetAddress.java').toFile().text = '''package msjava.msnet;
+
+public interface MSNetInetAddress {
+  MSNetInetAddressImpl getImpl();
+}
+'''
+      msnetDir.resolve('MSNetEstablishStatus.java').toFile().text = '''package msjava.msnet;
+
+public enum MSNetEstablishStatus {
+  UNKNOWN,
+  CONTINUE,
+  COMPLETE;
+
+  public boolean isUnknown() { return this == UNKNOWN; }
+  public boolean isContinue() { return this == CONTINUE; }
+  public boolean isComplete() { return this == COMPLETE; }
+}
+'''
+      msnetDir.resolve('MSNetTCPSocketBuffer.java').toFile().text = '''package msjava.msnet;
+
+public class MSNetTCPSocketBuffer {
+  private byte[] data = new byte[0];
+  public void clear() { data = new byte[0]; }
+  public void store(byte[] value) { data = value == null ? new byte[0] : value; }
+  public byte[] peek() { return data; }
+  public void processed(int bytes) { data = new byte[0]; }
+}
+'''
+      msnetDir.resolve('MSNetEstablisher.java').toFile().text = '''package msjava.msnet;
+
+public abstract class MSNetEstablisher {
+  protected MSNetEstablisher(int priority, int timeoutSecs) {}
+  protected void setOptional(boolean optional) {}
+  public void init(boolean isServerSide, MSNetTCPConnection conn) {}
+  public void cleanup() {}
+  public abstract MSNetEstablishStatus establish(MSNetTCPSocketBuffer readBuf) throws MSNetEstablishException;
+  public abstract MSNetEstablishStatus getStatus();
+  public abstract MSNetTCPSocketBuffer getOutputBuffer();
+  public abstract String getEstablisherName();
+}
+'''
+      msnetDir.resolve('MSNetEstablisherFactory.java').toFile().text = '''package msjava.msnet;
+
+public interface MSNetEstablisherFactory {
+  MSNetEstablisher createEstablisher();
+}
+'''
+      msnetDir.resolve('MSNetTCPConnection.java').toFile().text = '''package msjava.msnet;
+
+import java.util.Collections;
+import java.util.Iterator;
+
+public class MSNetTCPConnection {
+  public Object getAddress() { return null; }
+  public Iterator<MSNetEstablisher> establisherIterator() { return Collections.emptyIterator(); }
+}
+'''
+      def zkClientDir = scalaRoot.resolve('com/ms/zookeeper/clientutils')
+      java.nio.file.Files.createDirectories(zkClientDir)
+      zkClientDir.resolve('ZkClientUtils.scala').toFile().text = '''package com.ms.zookeeper.clientutils
+
+object ZkClientUtils {
+  def getConnectionString(env: ZkEnv, rootNode: String): String = s"localhost:2181@${rootNode}"
+}
+'''
+
+      def dalCompatDir = scalaRoot.resolve('optimus/platform/dal')
+      java.nio.file.Files.createDirectories(dalCompatDir)
+      dalCompatDir.resolve('ServerInfo.scala').toFile().text = '''package optimus.platform.dal
+
+trait ServerInfo {
+  def build: Int
+  def infoTag: String
+  def isDefined: Boolean = build > 0
+  def daysDiff(that: ServerInfo): Option[Long] = None
+}
+'''
+
+      def storablePayloadDir = scalaRoot.resolve('optimus/dsi/base')
+      java.nio.file.Files.createDirectories(storablePayloadDir)
+      storablePayloadDir.resolve('StorablePayloadKey.scala').toFile().text = '''package optimus.dsi.base
+
+import java.time.Instant
+import optimus.platform.storable.BusinessEventReference
+
+sealed trait StorablePayloadKey {
+  val className: String
+  def cmdTt: Instant
+}
+
+final case class EventStorablePayloadKey(
+    ref: BusinessEventReference,
+    slot: Int,
+    vid: Long,
+    className: String,
+    tt: Instant,
+    override val cmdTt: Instant,
+    vrefOpt: Option[SlottedVersionedReference])
+    extends StorablePayloadKey
+
+final case class EntityStorablePayloadKey(
+    vref: SlottedVersionedReference,
+    className: String,
+    override val cmdTt: Instant)
+    extends StorablePayloadKey
+
+object StorablePayloadKey {
+  def apply(value: Any, cmdTt: Instant): StorablePayloadKey =
+    EntityStorablePayloadKey(null.asInstanceOf[SlottedVersionedReference], "", cmdTt)
+  def extract(value: Any, cmdTt: Instant): Seq[StorablePayloadKey] = Seq.empty
+}
+'''
+
+      def prcCacheDir = scalaRoot.resolve('optimus/platform/dsi/prc/cache')
+      java.nio.file.Files.createDirectories(prcCacheDir)
+      prcCacheDir.resolve('PrcCacheCompat.scala').toFile().text = '''package optimus.platform.dsi.prc.cache
+
+object NonTemporalPrcKeySerializer {
+  def serialize(value: Any): optimus.platform.dsi.bitemporal.proto.Prc.NonTemporalPrcKeyProto =
+    optimus.platform.dsi.bitemporal.proto.Prc.NonTemporalPrcKeyProto.newBuilder().build()
+  def deserialize(value: Any): NonTemporalPrcKey = NonTemporalPrcKey(null, null, 0)
+}
+
+final case class NonTemporalPrcKey(query: Any, context: Any, version: Int) {
+  def getBackendKeyField: BackendKeyField = BackendKeyField(Array.emptyByteArray)
+}
+final case class BackendKeyField(rawArray: Array[Byte])
+object NonTemporalPrcKey {
+  def apply(query: Any, context: Any): NonTemporalPrcKey = new NonTemporalPrcKey(query, context, 0)
+}
+final case class NonTemporalPrcKeyUserOpts(key: NonTemporalPrcKey, command: Any)
+object PrcUserOptsSerializer {
+  def serialize(value: Any): optimus.platform.dsi.bitemporal.proto.Prc.PrcUserOptionsProto =
+    optimus.platform.dsi.bitemporal.proto.Prc.PrcUserOptionsProto.newBuilder().build()
+  def deserialize(value: Any): Any = null
+}
+'''
+
+      def prcSessionDir = scalaRoot.resolve('optimus/platform/dsi/prc/session')
+      java.nio.file.Files.createDirectories(prcSessionDir)
+      prcSessionDir.resolve('PrcClientSessionSerialization.scala').toFile().text = '''package optimus.platform.dsi.prc.session
+
+object PrcClientSessionInfoSerializer {
+  def serialize(value: Any): optimus.platform.dsi.bitemporal.proto.Prc.PrcClientSessionInfoProto =
+    optimus.platform.dsi.bitemporal.proto.Prc.PrcClientSessionInfoProto.newBuilder().build()
+  def deserialize(value: Any): Any = null
+}
+'''
+
+      def runtimeDir = scalaRoot.resolve('optimus/platform/runtime')
+      java.nio.file.Files.createDirectories(runtimeDir)
+      runtimeDir.resolve('RuntimeBrokerCompat.scala').toFile().text = '''package optimus.platform.runtime
+
+trait LeaderElectorClientListener
+final case class BrokerData(broker: String, score: Option[Double])
+final case class Brokers(readBrokers: Seq[String] = Seq.empty, writeBroker: Option[String] = None)
+'''
+
+      def expressionDir = scalaRoot.resolve('optimus/platform/dsi/expressions/proto')
+      java.nio.file.Files.createDirectories(expressionDir)
+      expressionDir.resolve('ExpressionCodecCompat.scala').toFile().text = '''package optimus.platform.dsi.expressions.proto
+
+trait ExpressionEncoder
+trait ExpressionDecoder
+
+object Expressions {
+  final class ExpressionProto extends optimus.platform.dsi.bitemporal.proto.BootstrapProtoMessage
+  object ExpressionProto {
+    def newBuilder(): Builder = new Builder
+    def parseFrom(bytes: Array[Byte]): ExpressionProto = new ExpressionProto
+    final class Builder { def build(): ExpressionProto = new ExpressionProto }
+  }
+  final class TemporalityProto extends optimus.platform.dsi.bitemporal.proto.BootstrapProtoMessage
+  object TemporalityProto {
+    def newBuilder(): Builder = new Builder
+    final class Builder { def build(): TemporalityProto = new TemporalityProto }
+  }
+}
+
+object ExpressionSerializer {
+  def serialize(value: Any): Expressions.ExpressionProto = new Expressions.ExpressionProto
+  def deserialize(proto: Expressions.ExpressionProto): optimus.platform.dsi.expressions.Expression = null
+}
+'''
+
+      def protoDir = scalaRoot.resolve('optimus/platform/dsi/bitemporal/proto')
+      java.nio.file.Files.createDirectories(protoDir)
+      def protoNamePattern = java.util.regex.Pattern.compile('\\b[A-Z][A-Za-z0-9_]*Proto\\b')
+      def protoMethodPattern = java.util.regex.Pattern.compile('\\.((?:get|has|set|add|addAll|clear)[A-Z][A-Za-z0-9_]*)\\b')
+      def dalProtoNames = [] as java.util.TreeSet
+      def dalProtoMethods = [] as java.util.TreeSet
+      [file('src/main/scala'), rootProject.file('optimus/platform/projects/dal_client/src/main/scala')].each { srcRoot ->
+        if (srcRoot.exists()) {
+          srcRoot.eachFileRecurse { f ->
+            if (f.name.endsWith('.scala')) {
+              def text = f.text
+              def matcher = protoNamePattern.matcher(text)
+              while (matcher.find()) dalProtoNames.add(matcher.group())
+              matcher = protoMethodPattern.matcher(text)
+              while (matcher.find()) dalProtoMethods.add(matcher.group(1))
+            }
+          }
+        }
+      }
+      dalProtoNames.removeAll(['ChainedIdProto', 'SilverKingTraceIdProto', 'TemporalContextProto', 'TProto'])
+      def serializerPattern = java.util.regex.Pattern.compile('object\\s+([A-Za-z0-9_]+)\\s+extends[^{\\n]*?ProtoSerializer\\s*\\[\\s*([^,\\]]+)\\s*,\\s*([^\\]]+)\\s*\\]')
+      def serializerDefs = [] as java.util.TreeSet
+      def traitPattern = java.util.regex.Pattern.compile('trait\\s+([A-Za-z0-9_]*Serialization[A-Za-z0-9_]*)')
+      def serializationTraits = [] as java.util.TreeSet
+      file('src/main/scala/optimus/platform/dsi/bitemporal/proto').eachFile { f ->
+        if (f.name.endsWith('.scala')) {
+          def text = f.text
+          def matcher = serializerPattern.matcher(text.replace('\n', ' '))
+          while (matcher.find()) serializerDefs.add([matcher.group(1), matcher.group(2).trim(), matcher.group(3).trim()].join('|'))
+          matcher = traitPattern.matcher(text)
+          while (matcher.find()) serializationTraits.add(matcher.group(1))
+        }
+      }
+      serializationTraits.removeAll(['ProtoSerialization', 'ProtoSerializationFrom', 'ProtoSerializationTo', 'ChainedIdSerialization', 'CommandProtoSerialization'])
+      serializerDefs.removeAll { it.startsWith('ChainedIdSerializer|') }
+      def serializationTraitCompat = serializationTraits.collect { name -> "trait ${name} extends ProtoSerialization" }.join('\n')
+      def serializerCompat = serializerDefs.collect { entry ->
+        def parts = entry.split('\\|')
+        def name = parts[0]
+        def domainType = parts[1]
+        def protoType = parts[2]
+        def unknownDomainTypes = ['ClientMachineIdentifier', 'ContainedEntity', 'EntityAuditInfo', 'ExistingNonStorableJarPath', 'PersistentEntitiesWithTemporalContextImpl', 'QueryHolder', 'ServiceDiscoveryElement', 'SimpleEntry', 'SlotRedirectionInfo', 'StreamsACLs', 'Subscription', 'TimeInterval', 'TransactionEntry', 'ValidTimeInterval', 'VersioningRedirectionInfo']
+        (!protoType.endsWith('Proto') || unknownDomainTypes.any { domainType.contains(it) } || domainType.count('[') != domainType.count(']') || protoType.count('[') != protoType.count(']') || domainType.contains('(') || domainType.contains(')') || protoType.contains('(') || protoType.contains(')')) ? """object ${name} {
+  def serialize(obj: Any): Any = null
+  def deserialize(proto: Any): Any = null
+}""" : """object ${name} extends ProtoSerializer[${domainType}, ${protoType}] {
+  override def serialize(obj: ${domainType}): ${protoType} = ${protoType}.newBuilder().build()
+  override def deserialize(proto: ${protoType}): ${domainType} = null.asInstanceOf[${domainType}]
+}"""
+      }.join('\n')
+      def protoValueMethods = dalProtoMethods.findAll { it.startsWith('get') || it.startsWith('has') }.collect { name ->
+        name.startsWith('has') ? "    def ${name}(): Boolean = false" :
+        name == 'getRedirectionReason' ? "    def getRedirectionReason(): ResultProto.RedirectionReasonType = ResultProto.RedirectionReasonType.UNKNOWN_REDIRECTION_REASON" :
+        name.endsWith('List') ? "    def ${name}(): JList[BootstrapProtoMessage] = Collections.emptyList[BootstrapProtoMessage]()" :
+        "    def ${name}[T](): T = null.asInstanceOf[T]"
+      }.join('\n')
+      def protoBuilderMethods = dalProtoMethods.findAll { it.startsWith('set') || it.startsWith('add') || it.startsWith('clear') }.collect { name ->
+        name.startsWith('clear') ? "      def ${name}(): Builder = this" : "      def ${name}(value: Any): Builder = this"
+      }.join('\n')
+      def genericProtoCompat = dalProtoNames.collect { name -> """
+  final class ${name} extends BootstrapProtoMessage {
+${protoValueMethods}
+  }
+  object ${name} {
+    sealed abstract class Type
+    object Type {
+      case object READ_ONLY extends Type
+      case object WRITE extends Type
+      case object PUBSUB extends Type
+      case object SERVICE_DISCOVERY extends Type
+      case object MESSAGES extends Type
+      case object FOR_CLASS extends Type
+      case object FOR_PACKAGE extends Type
+      case object PRIQL extends Type
+      case object ALL extends Type
+      case object NONE extends Type
+      case object INVALID extends Type
+    }
+    sealed abstract class RedirectionReasonType
+    object RedirectionReasonType {
+      case object UNKNOWN_REDIRECTION_REASON extends RedirectionReasonType
+      case object UNSUPPORTED_COMMAND_TYPE extends RedirectionReasonType
+      case object UNSUPPORTED_QUERY_TYPE extends RedirectionReasonType
+      case object UNSUPPORTED_TEMPORALITY_TYPE extends RedirectionReasonType
+      case object KEY_SERDE_FAILURE extends RedirectionReasonType
+      case object READ_THROUGH_FAILURE extends RedirectionReasonType
+      case object NO_READ_THROUGH extends RedirectionReasonType
+      case object SESSION_LOADING_FAILURE extends RedirectionReasonType
+      case object ENTITLEMENTS_REQUIRE_FURTHER_CHECKS extends RedirectionReasonType
+      case object PAYLOAD_RETRIEVAL_FAILURE extends RedirectionReasonType
+      case object PRC_NO_BROKERS_FAILURE extends RedirectionReasonType
+      case object PRC_READ_THROUGH_TIMEOUT_FAILURE extends RedirectionReasonType
+    }
+    def newBuilder(): Builder = new Builder
+    def parseFrom(bytes: Array[Byte]): ${name} = new ${name}
+    def parseFrom(input: CodedInputStream): ${name} = parseFrom(Array.emptyByteArray)
+    final class Builder {
+${protoBuilderMethods}
+      def build(): ${name} = new ${name}
+    }
+  }
+""" }.join('\n')
+      protoDir.resolve('BootstrapDalProtos.scala').toFile().text = """package optimus.platform.dsi.bitemporal.proto
+
+import com.google.protobuf.ByteString
+import com.google.protobuf.CodedInputStream
+import com.google.protobuf.CodedOutputStream
+import com.google.protobuf.ExtensionRegistryLite
+import com.google.protobuf.InvalidProtocolBufferException
+import com.google.protobuf.MessageLite
+import com.google.protobuf.Parser
+
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.{Collections, List => JList}
+
+abstract class BootstrapProtoMessage extends MessageLite {
+  override def writeTo(output: CodedOutputStream): Unit = ()
+  override def getSerializedSize: Int = 0
+  override def getParserForType: Parser[_ <: MessageLite] = null
+  override def toByteString: ByteString = ByteString.EMPTY
+  override def toByteArray: Array[Byte] = Array.emptyByteArray
+  override def writeTo(output: OutputStream): Unit = ()
+  override def writeDelimitedTo(output: OutputStream): Unit = ()
+  override def newBuilderForType(): MessageLite.Builder = new BootstrapProtoBuilder(this)
+  override def toBuilder(): MessageLite.Builder = new BootstrapProtoBuilder(this)
+  override def getDefaultInstanceForType: MessageLite = this
+  override def isInitialized: Boolean = true
+}
+
+object Envelope {
+  final class DalRequestResponseHeader extends BootstrapProtoMessage {
+    def getStatus: DalProtocolStatus = DalProtocolStatus.OK
+  }
+  object DalRequestResponseHeader {
+    def parseFrom(input: CodedInputStream): DalRequestResponseHeader = new DalRequestResponseHeader
+  }
+  final class DalRequestResponseEnvelope extends BootstrapProtoMessage {
+    def getHeader: DalRequestResponseHeader = new DalRequestResponseHeader
+    def hasPayload: Boolean = false
+    def getPayload: ByteString = ByteString.EMPTY
+  }
+  object DalRequestResponseEnvelope {
+    val HEADER_FIELD_NUMBER: Int = 1
+    def parseFrom(bytes: Array[Byte]): DalRequestResponseEnvelope = new DalRequestResponseEnvelope
+    def parseFrom(input: CodedInputStream): DalRequestResponseEnvelope = new DalRequestResponseEnvelope
+  }
+  sealed abstract class DalProtocolStatus { def getCode: DalProtocolStatus.Code = DalProtocolStatus.Code.SUCCEEDED }
+  object DalProtocolStatus {
+    sealed abstract class Code
+    object Code { case object SUCCEEDED extends Code; case object ERROR extends Code }
+    case object OK extends DalProtocolStatus
+    case object ERROR extends DalProtocolStatus
+  }
+}
+
+object ProtoPickleSerializer {
+  def serialize(value: Any): Array[Byte] = Array.emptyByteArray
+  def deserialize(bytes: Array[Byte]): Any = null
+  def propertiesToProto(value: Any, metadata: Option[Any]): Dsi.FieldProto = Dsi.FieldProto.newBuilder().build()
+  def protoToProperties(proto: Dsi.FieldProto): Any = null
+}
+
+final case class CommandLocation(location: String = "", commandIndices: Seq[Int] = Seq.empty)
+final case class CommandAppNameTag(appNameTag: String = "", commandIndices: Seq[Int] = Seq.empty)
+
+final class BootstrapProtoBuilder(private val message: MessageLite) extends MessageLite.Builder {
+  override def clear(): MessageLite.Builder = this
+  override def build(): MessageLite = message
+  override def buildPartial(): MessageLite = message
+  override def clone(): MessageLite.Builder = new BootstrapProtoBuilder(message)
+  override def mergeFrom(input: CodedInputStream): MessageLite.Builder = this
+  override def mergeFrom(input: CodedInputStream, extensionRegistry: ExtensionRegistryLite): MessageLite.Builder = this
+  override def mergeFrom(data: ByteString): MessageLite.Builder = this
+  override def mergeFrom(data: ByteString, extensionRegistry: ExtensionRegistryLite): MessageLite.Builder = this
+  override def mergeFrom(data: Array[Byte]): MessageLite.Builder = this
+  override def mergeFrom(data: Array[Byte], off: Int, len: Int): MessageLite.Builder = this
+  override def mergeFrom(data: Array[Byte], extensionRegistry: ExtensionRegistryLite): MessageLite.Builder = this
+  override def mergeFrom(data: Array[Byte], off: Int, len: Int, extensionRegistry: ExtensionRegistryLite): MessageLite.Builder = this
+  override def mergeFrom(input: InputStream): MessageLite.Builder = this
+  override def mergeFrom(input: InputStream, extensionRegistry: ExtensionRegistryLite): MessageLite.Builder = this
+  override def mergeFrom(other: MessageLite): MessageLite.Builder = this
+  override def mergeDelimitedFrom(input: InputStream): Boolean = true
+  override def mergeDelimitedFrom(input: InputStream, extensionRegistry: ExtensionRegistryLite): Boolean = true
+  override def getDefaultInstanceForType: MessageLite = message
+  override def isInitialized: Boolean = true
+}
+
+object Dsi {
+${genericProtoCompat}
+
+  final class TemporalContextProto extends BootstrapProtoMessage
+  object TemporalContextProto {
+    def newBuilder(): Builder = new Builder
+    def parseFrom(bytes: Array[Byte]): TemporalContextProto = new TemporalContextProto
+    def parseFrom(input: CodedInputStream): TemporalContextProto = new TemporalContextProto
+    final class Builder {
+      def setIsBranch(value: Boolean): Builder = this
+      def addAllChildTemporalContexts(value: java.lang.Iterable[TemporalContextProto]): Builder = this
+      def setTemporalSurfaceMatcher(value: Any): Builder = this
+      def setValidTime(value: Any): Builder = this
+      def setTag(value: String): Builder = this
+      def build(): TemporalContextProto = new TemporalContextProto
+    }
+  }
+
+  final class ChainedIdProto private (private val data: JList[String]) extends BootstrapProtoMessage {
+    def getDataList: JList[String] = data
+  }
+  object ChainedIdProto {
+    def newBuilder(): Builder = new Builder
+    def parseFrom(bytes: Array[Byte]): ChainedIdProto = new ChainedIdProto(Collections.emptyList[String]())
+    def parseFrom(input: CodedInputStream): ChainedIdProto = parseFrom(Array.emptyByteArray)
+    final class Builder {
+      private var data: JList[String] = Collections.emptyList[String]()
+      def addAllData(values: java.lang.Iterable[String]): Builder = { data = values.asInstanceOf[JList[String]]; this }
+      def build(): ChainedIdProto = new ChainedIdProto(data)
+    }
+  }
+}
+
+object Prc {
+${genericProtoCompat}
+
+  final class SilverKingTraceIdProto private (
+      val tpe: SilverKingTraceIdProto.Type,
+      val state: SilverKingTraceIdProto.ForwardState,
+      val requestUuid: String,
+      val chainedId: Dsi.ChainedIdProto)
+      extends BootstrapProtoMessage {
+    def getType: SilverKingTraceIdProto.Type = tpe
+    def getForwardState: SilverKingTraceIdProto.ForwardState = state
+    def getRequestUuid: String = requestUuid
+    def getChainedId: Dsi.ChainedIdProto = chainedId
+  }
+
+  object SilverKingTraceIdProto {
+    sealed abstract class ForwardState
+    object ForwardState {
+      case object NOT_FORWARDED extends ForwardState
+      case object LOCAL_FORWARDED extends ForwardState
+      case object REMOTE_FORWARDED extends ForwardState
+    }
+    sealed abstract class Type
+    object Type { case object TRACE_ID extends Type }
+
+    def newBuilder(): Builder = new Builder
+    def parseFrom(bytes: Array[Byte]): SilverKingTraceIdProto = new Builder().build()
+    def parseFrom(input: CodedInputStream): SilverKingTraceIdProto = parseFrom(Array.emptyByteArray)
+
+    final class Builder {
+      private var tpe: Type = Type.TRACE_ID
+      private var state: ForwardState = ForwardState.NOT_FORWARDED
+      private var requestUuid: String = ""
+      private var chainedId: Dsi.ChainedIdProto = Dsi.ChainedIdProto.newBuilder().build()
+      def setType(value: Type): Builder = { tpe = value; this }
+      def setForwardState(value: ForwardState): Builder = { state = value; this }
+      def setRequestUuid(value: String): Builder = { requestUuid = value; this }
+      def setChainedId(value: Dsi.ChainedIdProto): Builder = { chainedId = value; this }
+      def build(): SilverKingTraceIdProto = new SilverKingTraceIdProto(tpe, state, requestUuid, chainedId)
+    }
+  }
+}
+
+import Dsi._
+import optimus.platform.dsi.bitemporal._
+import optimus.platform.storable._
+import optimus.dsi.session._
+import optimus.dsi.notification._
+import optimus.dsi.messages._
+import optimus.platform.dal.config._
+import optimus.platform.dsi.versioning._
+import java.time.Instant
+
+trait ServerInfo {
+  def build: Int
+  def infoTag: String
+  def isDefined: Boolean = build > 0
+  def daysDiff(that: ServerInfo): Option[Long] = None
+}
+final case class FeatureInfo(build: Int = 0, infoTag: String = "") extends optimus.platform.dal.ServerInfo {
+  override def isDefined: Boolean = build > 0
+  override def daysDiff(that: optimus.platform.dal.ServerInfo): Option[Long] = None
+}
+
+object ProtoFileProperties {
+  final val versionNumber: Int = 2
+  final val ddcRegrBuild: Int = 0
+  final val featureInfo: FeatureInfo = FeatureInfo(0, "")
+  final val NO_FEATURE_INFO: FeatureInfo = FeatureInfo(0, "")
+}
+
+${serializationTraitCompat}
+
+trait CommandProtoSerialization extends ProtoSerialization {
+  final def toProto(cmd: Command): CommandProto = CommandSerializer.serialize(cmd)
+  final def fromProto(proto: CommandProto): Command = CommandSerializer.deserialize(proto)
+  final def toProto(res: Result): ResultProto = ResultSerializer.serialize(res)
+  final def fromProto(proto: ResultProto): Result = ResultSerializer.deserialize(proto)
+  final def toProto(res: VersioningResult): VersioningResultProto = VersioningResultSerializer.serialize(res)
+  final def fromProto(proto: VersioningResultProto): VersioningResult = VersioningResultSerializer.deserialize(proto)
+}
+
+${serializerCompat}
+"""
+    }
+  }
+
+  tasks.named('compileJava') { dependsOn 'generateBootstrapCompat' }
+  tasks.named('compileScala', ScalaCompile) {
+    dependsOn 'generateBootstrapCompat', ':platform-stagingplugin:bootstrapPluginJar', ':platform-entityplugin:bootstrapPluginJar'
+    scalaCompileOptions.forkOptions.jvmArgs = ['-Xmx8g']
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:postfixOps',
+        '-language:existentials',
+        '-language:reflectiveCalls'
+      ]
+
+    doFirst {
+      def stagingPluginJar = project(':platform-stagingplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def entityPluginJar = project(':platform-entityplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def pluginArgs = [
+        "-Xplugin:${stagingPluginJar.absolutePath}".toString(),
+        "-Xplugin:${entityPluginJar.absolutePath}".toString()
+      ]
+      scalaCompileOptions.additionalParameters =
+        ((scalaCompileOptions.additionalParameters ?: []) + pluginArgs).collect { it.toString() }
+    }
+  }
+}
+
+project(':platform-dal-client') {
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.scala.srcDir generatedCompatDir
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def root = generatedCompatDir.get().asFile.toPath()
+      def graphDir = root.resolve('optimus/graph')
+      java.nio.file.Files.createDirectories(graphDir)
+      graphDir.resolve('DiagnosticSettings.scala').toFile().text = '''package optimus.graph
+
+object DiagnosticSettings {
+  def getBoolProperty(name: String, default: Boolean): Boolean = java.lang.Boolean.getBoolean(name) || default
+  def getIntProperty(name: String, default: Int): Int = Integer.getInteger(name, default)
+  def getLongProperty(name: String, default: Long): Long = java.lang.Long.getLong(name, default)
+  def getStringProperty(name: String, default: String): String = System.getProperty(name, default)
+  val samplingProfilerStatic: Boolean = false
+}
+'''
+      def msProtoDir = root.resolve('msjava/protobufutils/server')
+      java.nio.file.Files.createDirectories(msProtoDir)
+      msProtoDir.resolve('BackendException.scala').toFile().text = '''package msjava.protobufutils.server
+
+class BackendException(message: String) extends Exception(message)
+'''
+      def eaiProtoDir = root.resolve('msjava/protobufutils/generated/proto/Eai')
+      java.nio.file.Files.createDirectories(eaiProtoDir)
+      eaiProtoDir.resolve('RequestResponseEnvelope.scala').toFile().text = '''package msjava.protobufutils.generated.proto.Eai
+
+import com.google.protobuf.ByteString
+import com.google.protobuf.CodedInputStream
+
+object RequestResponseEnvelope {
+  def parseFrom(input: CodedInputStream): RequestResponseEnvelope = new RequestResponseEnvelope
+  def newBuilder: RequestResponseEnvelopeBuilder = new RequestResponseEnvelopeBuilder
+}
+
+class RequestResponseEnvelope {
+  def getHeader: RequestResponseHeader = new RequestResponseHeader
+  def hasPayload: Boolean = false
+  def getPayload: ByteString = ByteString.EMPTY
+  def toByteArray: Array[Byte] = Array.emptyByteArray
+}
+
+class RequestResponseEnvelopeBuilder {
+  def setHeader(header: RequestResponseHeader): RequestResponseEnvelopeBuilder = this
+  def setPayload(payload: ByteString): RequestResponseEnvelopeBuilder = this
+  def build: RequestResponseEnvelope = new RequestResponseEnvelope
+}
+
+object RequestResponseHeader {
+  def newBuilder: RequestResponseHeaderBuilder = new RequestResponseHeaderBuilder
+}
+
+class RequestResponseHeader {
+  def hasError: Boolean = false
+  def getSeqId: Int = 0
+  def getError: RequestResponseError = new RequestResponseError
+}
+
+class RequestResponseHeaderBuilder {
+  def setSeqId(seqId: Int): RequestResponseHeaderBuilder = this
+  def build: RequestResponseHeader = new RequestResponseHeader
+}
+
+class RequestResponseError {
+  def getMessage: String = ""
+}
+'''
+      def runtimeDir = root.resolve('optimus/platform/runtime')
+      java.nio.file.Files.createDirectories(runtimeDir)
+      runtimeDir.resolve('RuntimeClientCompat.scala').toFile().text = '''package optimus.platform.runtime
+
+class OptimusCompositeLeaderElectorClient extends BrokerProvider {
+  def addListener(listener: LeaderElectorClientListener, immediateSynchronization: Boolean = false): Unit = ()
+  def removeListener(listener: LeaderElectorClientListener): Unit = ()
+  def withReadBroker[T](f: Option[String] => T): T = f(None)
+  def withWriteBroker[T](f: Option[String] => T): T = f(None)
+  def withRandomBroker[T](f: Option[String] => T): T = f(None)
+  def getAllBrokers: Brokers = Brokers()
+  def getWriteBrokerRaw: Option[String] = None
+}
+object OptimusCompositeLeaderElectorClient {
+  def reset(): Unit = ()
+  def asBrokerProviderResolver: BrokerProviderResolver = new BrokerProviderResolver {
+    override def resolve(instance: String): BrokerProvider = new OptimusCompositeLeaderElectorClient
+    override def resolveWithLoadBalance(instance: String): BrokerProvider = new OptimusCompositeLeaderElectorClient
+  }
+}
+
+object OptimusVersioningZkClient {
+  def reset(): Unit = ()
+  def getClient(instance: String): OptimusVersioningZkClient = new OptimusVersioningZkClient
+}
+class OptimusVersioningZkClient {
+  def getVersioningServer(versioningKey: Any): String = ""
+}
+
+object DalServiceDiscoveryLeaderElectorClient {
+  def reset(): Unit = ()
+  def getClient(instance: String, shouldLoadBalance: Boolean = false): OptimusCompositeLeaderElectorClient =
+    new OptimusCompositeLeaderElectorClient
+  def getClient(instance: String, subInstance: String): OptimusCompositeLeaderElectorClient =
+    new OptimusCompositeLeaderElectorClient
+}
+'''
+      def msnetDir = root.resolve('msjava/msnet')
+      java.nio.file.Files.createDirectories(msnetDir)
+      msnetDir.resolve('MSNetClientCompat.scala').toFile().text = '''package msjava.msnet
+
+class MSNetException(message: String) extends Exception(message)
+
+class MSNetID
+
+trait MSNetMessage {
+  def getBytes: Array[Byte] = Array.emptyByteArray
+}
+
+class MSNetStringMessage(bytes: Array[Byte]) extends MSNetMessage {
+  override def getBytes: Array[Byte] = if (bytes eq null) Array.emptyByteArray else bytes
+}
+
+class MSNetInetAddress(address: String)
+
+class MSNetLoop {
+  def quit(): Unit = ()
+  def callbackPeriodically(periodMillis: Long, listener: MSNetEventListener): Unit = ()
+}
+
+class MSNetLoopThread(name: String) {
+  def startLoop(): MSNetLoop = new MSNetLoop
+}
+
+trait MSNetConnectionListener
+trait MSNetEvent
+trait MSNetEventListener { def eventOccurred(msNetEvent: MSNetEvent): Unit }
+
+class MSNetConnectionListenerAdapter extends MSNetConnectionListener {
+  def readCallback(name: MSNetID, message: MSNetMessage): Unit = ()
+  def disconnectCallback(name: MSNetID): Unit = ()
+  def connectCallback(name: MSNetID): Unit = ()
+}
+
+class MSNetTCPConnection {
+  private var connected = true
+  def addEstablisher(establisher: Any): Unit = ()
+  def addListener(listener: MSNetConnectionListener): Unit = ()
+  def setSOCKSProxyAddress(address: MSNetInetAddress): Unit = ()
+  def setMasterEstablisherMode(mode: MasterEstablisherMode): Unit = ()
+  def syncConnect(timeout: Long): Boolean = { connected = true; true }
+  def asyncSend(message: MSNetMessage): Unit = ()
+  def close(): Unit = { connected = false }
+  def isConnected: Boolean = connected
+  def getRetryFlag: Boolean = false
+  def getKerberos: Boolean = false
+  def setImmutable(value: Boolean): Unit = ()
+  def enableReading(): Unit = ()
+  def disableReading(): Unit = ()
+  def disconnect(): Unit = close()
+}
+
+class MSNetProtocolTCPConnection(config: msjava.msnet.internal.MSNetProtocolConnectionConfigurationSupport)
+    extends MSNetTCPConnection
+
+sealed abstract class MasterEstablisherMode
+object MasterEstablisherMode { case object OFF extends MasterEstablisherMode }
+
+class MSNetSSLSocketFactory(args: Any*)
+
+class SSLEstablisherFactory(args: Any*) {
+  def createEstablisher(): AnyRef = new Object
+}
+'''
+      def msnetSslDir = root.resolve('msjava/msnet/ssl')
+      java.nio.file.Files.createDirectories(msnetSslDir)
+      msnetSslDir.resolve('SSLEstablisherFactory.scala').toFile().text = '''package msjava.msnet.ssl
+
+class SSLEstablisherFactory(args: Any*) {
+  def createEstablisher(): AnyRef = new Object
+}
+'''
+      def msnetInternalDir = root.resolve('msjava/msnet/internal')
+      java.nio.file.Files.createDirectories(msnetInternalDir)
+      msnetInternalDir.resolve('MSNetProtocolConnectionConfigurationSupport.scala').toFile().text = '''package msjava.msnet.internal
+
+import java.util.concurrent.ExecutorService
+import msjava.msnet.MSNetLoop
+
+class MSNetProtocolConnectionConfigurationSupport {
+  private var hostPort: String = ""
+  private var loop: MSNetLoop = _
+  private var callbackExecutor: ExecutorService = _
+  private val plain = new PlainConnectionConfiguration
+  def setHostPort(value: String): Unit = hostPort = value
+  def getHostPort: String = hostPort
+  def setKerberos(value: Boolean): Unit = ()
+  def setLoop(value: MSNetLoop): Unit = loop = value
+  def getLoop: MSNetLoop = loop
+  def setRetryFlag(value: Boolean): Unit = ()
+  def getPlainConnectionConfiguration: PlainConnectionConfiguration = plain
+  def setCallbackExecutor(value: ExecutorService): Unit = callbackExecutor = value
+  def getCallbackExecutor: ExecutorService = callbackExecutor
+  def setSocketFactory(value: Any): Unit = ()
+}
+
+class PlainConnectionConfiguration {
+  def setConnectNotificationOnSyncConnect(value: Boolean): Unit = ()
+}
+'''
+      def msnetUtilsDir = root.resolve('msjava/msnet/utils')
+      java.nio.file.Files.createDirectories(msnetUtilsDir)
+      msnetUtilsDir.resolve('MSNetConfiguration.scala').toFile().text = '''package msjava.msnet.utils
+
+object MSNetConfiguration {
+  def setDefaultMSNetTCPSocketFactory(factory: Any): Unit = ()
+  def getDefaultMaxMessageSize(): Int = 16 * 1024 * 1024
+}
+'''
+      def tlsDir = root.resolve('optimus/platform/tls')
+      java.nio.file.Files.createDirectories(tlsDir)
+      tlsDir.resolve('SslConfigurationManager.scala').toFile().text = '''package optimus.platform.tls
+
+class SslConfigurationManager private () {
+  def openSslEngineFactory: AnyRef = new Object
+  def slicingBuffers: Boolean = false
+}
+
+object SslConfigurationManager {
+  def systemConfiguration(): AnyRef = new Object
+  def clientConfiguration(config: AnyRef): AnyRef = config
+  def apply(config: AnyRef): SslConfigurationManager = new SslConfigurationManager
+}
+'''
+      def skClientDir = root.resolve('com/ms/silverking/cloud/dht/client')
+      java.nio.file.Files.createDirectories(skClientDir)
+      skClientDir.resolve('SilverKingClientCompat.scala').toFile().text = '''package com.ms.silverking.cloud.dht.client
+
+trait AsyncOperation {
+  def addListener(listener: AsyncOperationListener): Unit = ()
+}
+
+trait AsyncOperationListener {
+  def asyncOperationUpdated(operation: AsyncOperation): Unit
+}
+
+trait AsyncRetrieval[K, V] extends AsyncOperation {
+  def getLatestStoredValues: java.util.Map[K, StoredValue[V]] = java.util.Collections.emptyMap[K, StoredValue[V]]()
+  def getState: OperationState = OperationState.SUCCEEDED
+  def getFailureCause: FailureCause = FailureCause.ERROR
+}
+
+trait StoredValue[V] {
+  def getValue: V
+}
+
+sealed abstract class FailureCause
+object FailureCause {
+  case object ERROR extends FailureCause
+  case object MUTATION extends FailureCause
+  case object MULTIPLE extends FailureCause
+  case object INVALID_VERSION extends FailureCause
+  case object SIMULTANEOUS_PUT extends FailureCause
+  case object NO_SUCH_VALUE extends FailureCause
+  case object NO_SUCH_NAMESPACE extends FailureCause
+  case object CORRUPT extends FailureCause
+  case object LOCKED extends FailureCause
+  case object SESSION_CLOSED extends FailureCause
+  case object ALL_REPLICAS_EXCLUDED extends FailureCause
+  case object TIMEOUT extends FailureCause
+}
+
+sealed abstract class OperationState
+object OperationState {
+  case object INCOMPLETE extends OperationState
+  case object SUCCEEDED extends OperationState
+  case object FAILED extends OperationState
+}
+
+class DHTClient {
+  def openSession(options: com.ms.silverking.cloud.dht.SessionOptions): DHTSession = new impl.DHTSessionImpl
+}
+
+trait DHTSession {
+  def close(): Unit = ()
+}
+
+trait SessionEstablishmentTimeoutController
+class SimpleSessionEstablishmentTimeoutController(maxAttempts: Int, attemptRelativeTime: Int, maxRelativeTime: Int)
+    extends SessionEstablishmentTimeoutController
+
+trait SynchronousNamespacePerspective[K, V]
+trait AsynchronousNamespacePerspective[K, V] {
+  def getOptions: NamespacePerspectiveOptions = new NamespacePerspectiveOptions
+  def get(keys: java.lang.Iterable[K], options: com.ms.silverking.cloud.dht.GetOptions): AsyncValueRetrieval[K, V] =
+    new AsyncValueRetrieval[K, V] {}
+}
+
+trait AsyncValueRetrieval[K, V] extends AsyncRetrieval[K, V]
+
+class NamespacePerspectiveOptions {
+  def getDefaultGetOptions: com.ms.silverking.cloud.dht.GetOptions = new com.ms.silverking.cloud.dht.GetOptions
+}
+'''
+      def skClientImplDir = root.resolve('com/ms/silverking/cloud/dht/client/impl')
+      java.nio.file.Files.createDirectories(skClientImplDir)
+      skClientImplDir.resolve('DHTSessionImpl.scala').toFile().text = '''package com.ms.silverking.cloud.dht.client.impl
+
+class DHTSessionImpl extends com.ms.silverking.cloud.dht.client.DHTSession {
+  def isClosed: Boolean = false
+  def getDhtConfig: AnyRef = new Object
+}
+'''
+      def skDhtDir = root.resolve('com/ms/silverking/cloud/dht')
+      java.nio.file.Files.createDirectories(skDhtDir)
+      skDhtDir.resolve('SilverKingDhtCompat.scala').toFile().text = '''package com.ms.silverking.cloud.dht
+
+class GetOptions {
+  def userOptions(value: Array[Byte]): GetOptions = this
+  def zoneId(value: String): GetOptions = this
+  def authorizationUser(value: Array[Byte]): GetOptions = this
+}
+object GetOptions { def default: GetOptions = new GetOptions }
+
+class GetOptionsOps(private val opts: GetOptions) extends AnyVal {
+  def userOptions(value: Array[Byte]): GetOptions = opts
+  def zoneId(value: String): GetOptions = opts
+  def authorizationUser(value: Array[Byte]): GetOptions = opts
+}
+
+class SessionOptions(config: AnyRef) {
+  def sessionPolicyOnDisconnect(policy: SessionPolicyOnDisconnect): SessionOptions = this
+}
+
+sealed abstract class SessionPolicyOnDisconnect
+object SessionPolicyOnDisconnect {
+  case object CloseSession extends SessionPolicyOnDisconnect
+}
+'''
+      def springDir = root.resolve('msjava/base/spring/lifecycle')
+      java.nio.file.Files.createDirectories(springDir)
+      springDir.resolve('BeanState.scala').toFile().text = '''package msjava.base.spring.lifecycle
+
+class BeanState {
+  def initializeIfNotInitialized(): Unit = ()
+  def startIfNotRunning(f: () => Unit): Unit = f()
+  def stopIfRunning(f: () => Unit): Unit = f()
+  def destroyIfNotDestroyed(): Unit = ()
+  def destroyIfNotDestroyed(f: () => Unit): Unit = f()
+  def throwIfNotRunning(): Unit = ()
+}
+'''
+      def platformDir = root.resolve('optimus/platform')
+      java.nio.file.Files.createDirectories(platformDir)
+      platformDir.resolve('ImmutableArray.scala').toFile().text = '''package optimus.platform
+
+import com.ms.silverking.cloud.dht.GetOptions
+import com.ms.silverking.cloud.dht.GetOptionsOps
+
+final case class ImmutableArray[A](array: Array[A]) extends IndexedSeq[A] {
+  def rawArray: Array[A] = array
+  override def length: Int = array.length
+  override def apply(idx: Int): A = array(idx)
+}
+object ImmutableArray {
+  def wrapped[A](array: Array[A]): ImmutableArray[A] = ImmutableArray(array)
+}
+'''
+    }
+  }
+
+  dependencies {
+    implementation project(':platform-annotations')
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-collections')
+    implementation project(':platform-core')
+    implementation project(':platform-core-config')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-core')
+    implementation project(':platform-dal-environment')
+    implementation project(':platform-entityplugin')
+    implementation project(':platform-inputs')
+    implementation project(':platform-instrumentation')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-stagingplugin')
+    implementation project(':platform-utils')
+    implementation project(':platform-versioning-runtime')
+    implementation dep('guava')
+    implementation dep('args4j')
+    implementation dep('curator')
+    implementation dep('kafkaClients')
+    implementation dep('lz4')
+    implementation dep('protobufJava')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaReflect')
+    implementation dep('slf4j')
+    implementation dep('sprayJson')
+    implementation dep('springCore')
+    implementation dep('springContext')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    dependsOn 'generateBootstrapCompat', ':platform-stagingplugin:bootstrapPluginJar', ':platform-entityplugin:bootstrapPluginJar'
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + [
+        '-language:experimental.macros',
+        '-language:implicitConversions',
+        '-language:postfixOps',
+        '-language:existentials',
+        '-language:reflectiveCalls'
+      ]
+
+    doFirst {
+      def stagingPluginJar = project(':platform-stagingplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def entityPluginJar = project(':platform-entityplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def pluginArgs = [
+        "-Xplugin:${stagingPluginJar.absolutePath}".toString(),
+        "-Xplugin:${entityPluginJar.absolutePath}".toString()
+      ]
+      scalaCompileOptions.additionalParameters =
+        ((scalaCompileOptions.additionalParameters ?: []) + pluginArgs).collect { it.toString() }
+    }
+  }
+}
+
+project(':platform-priql') {
+  apply plugin: 'com.google.protobuf'
+
+  sourceSets.main.proto.srcDir 'src/main/resources'
+  def generatedCompatDir = layout.buildDirectory.dir('generated/bootstrapCompat/scala')
+  sourceSets.main.scala.srcDir generatedCompatDir
+
+  protobuf {
+    protoc { artifact = dep('protobufProtoc') }
+  }
+
+  tasks.register('generateBootstrapCompat') {
+    outputs.dir(generatedCompatDir)
+    doLast {
+      def root = generatedCompatDir.get().asFile.toPath()
+      def platformDir = root.resolve('optimus/platform')
+      java.nio.file.Files.createDirectories(platformDir)
+      platformDir.resolve('PackageAliases.scala').toFile().text = '''package optimus.platform
+
+object PackageAliases {
+  val aliasFlags: Seq[String] = Seq.empty
+}
+'''
+      platformDir.resolve('PriqlBootstrapAnnotations.scala').toFile().text = '''package optimus.platform
+
+import scala.annotation.StaticAnnotation
+
+class trace_info extends StaticAnnotation
+
+object trace_info {
+  def setPlugin(plugin: Any): Unit = ()
+  def setCacheable(cacheable: Boolean): Unit = ()
+}
+'''
+
+      def utilDir = root.resolve('optimus/platform/util')
+      java.nio.file.Files.createDirectories(utilDir)
+      utilDir.resolve('RuntimeScalaCompiler.scala').toFile().text = '''package optimus.platform.util
+
+class RuntimeScalaCompiler(classpath: String, pluginNames: Seq[String]) {
+  def compile(source: String): Class[_] =
+    throw new UnsupportedOperationException("Runtime Scala compilation is not available in the bootstrap build")
+}
+
+object RuntimeScalaCompiler {
+  val classpath: String = sys.props.getOrElse("java.class.path", "")
+  val classPathSeq: Seq[java.nio.file.Path] =
+    if (classpath.isEmpty) Seq.empty else classpath.split(java.io.File.pathSeparator).toSeq.map(java.nio.file.Paths.get(_))
+}
+'''
+    }
+  }
+
+  dependencies {
+    implementation project(':platform-alarms')
+    implementation project(':platform-annotations')
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-collections')
+    implementation project(':platform-core')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-entityagent')
+    implementation project(':platform-entityplugin')
+    implementation project(':platform-inputs')
+    implementation project(':platform-instrumentation')
+    implementation project(':platform-scala-compat')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-stagingplugin')
+    implementation project(':platform-utils')
+    implementation dep('asm')
+    implementation dep('asmCommons')
+    implementation dep('config')
+    implementation dep('commonsIo')
+    implementation dep('commonsLang3')
+    implementation dep('guava')
+    implementation dep('poi')
+    implementation dep('protobufJava')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaCompiler')
+    implementation dep('scalaParserCombinators')
+    implementation dep('scalaReflect')
+    implementation dep('scalaXml')
+    implementation dep('slf4j')
+    implementation dep('springBeans')
+    implementation dep('springCore')
+  }
+
+  tasks.named('compileScala', ScalaCompile).configure {
+    dependsOn 'generateBootstrapCompat', ':platform-stagingplugin:bootstrapPluginJar', ':platform-entityplugin:bootstrapPluginJar'
+    scalaCompileOptions.additionalParameters =
+      (scalaCompileOptions.additionalParameters ?: []) + ['-language:postfixOps', '-language:experimental.macros']
+
+    doFirst {
+      def stagingPluginJar = project(':platform-stagingplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def entityPluginJar = project(':platform-entityplugin').tasks.named('bootstrapPluginJar').get().archiveFile.get().asFile
+      def pluginArgs = [
+        "-Xplugin:${stagingPluginJar.absolutePath}".toString(),
+        "-Xplugin:${entityPluginJar.absolutePath}".toString()
+      ]
+      scalaCompileOptions.additionalParameters =
+        ((scalaCompileOptions.additionalParameters ?: []) + pluginArgs).collect { it.toString() }
+    }
+  }
+}
+
+project(':platform-priql-dal') {
+  dependencies {
+    implementation project(':platform-core')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-client')
+    implementation project(':platform-dal-core')
+    implementation project(':platform-priql')
+    implementation project(':platform-utils')
+    implementation project(':platform-versioning-runtime')
+    implementation dep('poi')
+    implementation dep('protobufJava')
+    implementation dep('slf4j')
+  }
+}
+
+project(':platform-priql-dal-persistence') {
+  dependencies {
+    implementation project(':platform-core')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-core')
+    implementation project(':platform-priql')
+    implementation project(':platform-utils')
+    implementation dep('protobufJava')
+    implementation dep('slf4j')
+  }
+}
+
+project(':platform-platform') {
+  dependencies {
+    implementation project(':platform-breadcrumbs')
+    implementation project(':platform-collections')
+    implementation project(':platform-core')
+    implementation project(':platform-core-macro')
+    implementation project(':platform-dal-client')
+    implementation project(':platform-dal-core')
+    implementation project(':platform-priql')
+    implementation project(':platform-priql-dal')
+    implementation project(':platform-priql-dal-persistence')
+    implementation project(':platform-utils')
+    implementation project(':platform-versioning-runtime')
+    implementation dep('args4j')
+    implementation dep('commonsLang3')
+    implementation dep('guava')
+    implementation dep('jacksonModuleScala')
+    implementation dep('javassist')
+    implementation dep('logbackClassic')
+    implementation dep('poi')
+    implementation dep('protobufJava')
+    implementation dep('sprayJson')
+    implementation dep('springCore')
+  }
+}
+
+project(':stratosphere-common-macros') {
+  dependencies {
+    implementation dep('scalaCompiler')
+  }
+}
+
+project(':stratosphere-bootstrap') {
+  dependencies {
+    implementation dep('typesafeConfig')
+  }
+}
+
+project(':stratosphere-common') {
+  dependencies {
+    implementation project(':platform-bitbucket-utils')
+    implementation project(':platform-security-akka-http-client')
+    implementation project(':platform-utils')
+    implementation project(':stratosphere-bootstrap')
+    implementation project(':stratosphere-common-macros')
+    implementation dep('args4j')
+    implementation dep('commonsIo')
+    implementation dep('jansi')
+    implementation dep('jna')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('scalaParserCombinators')
+    implementation dep('scalaXml')
+    implementation dep('sprayJson')
+  }
+}
+
+project(':dht-digest') {
+  dependencies {
+    implementation dep('guava')
+  }
+}
+
+project(':dht-common3') {
+  dependencies {
+    implementation dep('guava')
+    implementation dep('protobufJava')
+    implementation dep('nettyHandler')
+  }
+}
+
+project(':dht-client3') {
+  dependencies {
+    implementation project(':dht-common3')
+    implementation project(':dht-digest')
+    implementation dep('nettyResolverDns')
+  }
+}
+
+project(':buildtool-core') {
+  dependencies {
+    api dep('jsoniterScalaCore')
+    api dep('jsoniterScalaMacros')
+    api dep('jacksonDatabind')
+    api dep('jacksonModuleScala')
+    api dep('typesafeConfig')
+    api dep('scalaParserCombinators')
+    api dep('scalaCollectionCompat')
+  }
+}
+
+project(':buildtool-format') {
+  dependencies {
+    implementation project(':buildtool-core')
+    implementation project(':platform-annotations')
+    implementation dep('args4j')
+    implementation dep('jacksonModuleScala')
+    implementation dep('jgit')
+    implementation dep('jibCore')
+    implementation dep('opencsv')
+    implementation dep('typesafeConfig')
+    implementation dep('sprayJson')
+    implementation dep('zstdJni')
+    implementation dep('guava')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('jsoniterScalaCore')
+    implementation dep('jsoniterScalaMacros')
+  }
+}
+
+project(':buildtool-runconf') {
+  dependencies {
+    implementation project(':buildtool-core')
+    implementation project(':platform-scala-compat')
+    implementation dep('typesafeConfig')
+    implementation dep('logbackClassic')
+  }
+}
+
+project(':buildtool-rest') {
+  dependencies {
+    implementation project(':platform-platform')
+    implementation dep('args4j')
+    implementation dep('slf4j')
+  }
+}
+
+project(':buildtool-app') {
+  dependencies {
+    implementation project(':buildtool-core')
+    implementation project(':buildtool-format')
+    implementation project(':buildtool-runconf')
+    implementation project(':buildtool-rest')
+    implementation project(':platform-annotations')
+    implementation project(':platform-core')
+    implementation project(':platform-utils')
+    implementation project(':platform-spray-json')
+    implementation project(':platform-scala-compat')
+    implementation project(':stratosphere-bootstrap')
+    implementation project(':stratosphere-common-macros')
+    implementation project(':stratosphere-common')
+    implementation project(':dht-digest')
+    implementation project(':dht-common3')
+    implementation project(':dht-client3')
+    implementation dep('zinc')
+    implementation dep('jna')
+    implementation dep('jnaPlatform')
+    implementation dep('jansi')
+    implementation dep('jibCore')
+    implementation dep('jgit')
+    implementation dep('args4j')
+    implementation dep('caffeine')
+    implementation dep('commonsText')
+    implementation dep('scalaXml')
+    implementation dep('scalaCollectionCompat')
+    implementation dep('typesafeConfig')
+  }
+}
+
+tasks.register('bootstrapInventory') {
+  group = 'bootstrap'
+  description = 'Prints phase-1 inventory status and known unresolved dependency aliases.'
+  doLast {
+    println '=== Included bootstrap projects ==='
+    rootProject.subprojects.sort { it.path }.each { p ->
+      println "${p.path} -> ${rootProject.relativePath(p.projectDir)}"
+    }
+
+    println '\n=== Unresolved high-risk aliases (manual resolution/stub/feature-disable required) ==='
+    rootProject.ext.unresolvedAliases.each { println " - ${it}" }
+  }
+}
+
+tasks.register('bootstrapCompilerPluginsBase') {
+  group = 'bootstrap'
+  description = 'Builds annotations + alarms + staging plugin bootstrap chain.'
+  dependsOn(
+    ':platform-annotations:jar',
+    ':platform-spray-json:jar',
+    ':platform-scala-compat:jar',
+    ':platform-alarms:jar',
+    ':platform-stagingplugin:jar'
+  )
+}
+
+tasks.register('bootstrapCompilerPlugins') {
+  group = 'bootstrap'
+  description = 'Builds the full compiler plugin chain (includes entityplugin).'
+  dependsOn(
+    ':bootstrapCompilerPluginsBase',
+    ':platform-entityplugin:jar'
+  )
+}

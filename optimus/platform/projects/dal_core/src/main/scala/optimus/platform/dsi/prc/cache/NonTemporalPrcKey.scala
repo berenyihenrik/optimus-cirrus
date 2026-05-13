@@ -24,7 +24,7 @@ import optimus.platform.dsi.bitemporal.proto.Prc.NonTemporalPrcKeyProto
 
 final case class NonTemporalPrcKeyUserOpts(key: NonTemporalPrcKey, command: ReadOnlyCommand)
 
-private[optimus] final case class NonTemporalPrcKey(
+final case class NonTemporalPrcKey(
     normalizedKeyComponent: NormalizedPrcKeyComponent,
     context: Context,
     version: Int)

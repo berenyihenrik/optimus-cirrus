@@ -443,19 +443,22 @@ class PostTyperCodingStandardsComponent(
       // no alarm for `case Nil`, it matches other `Seq`s
 
       val testCons = (s: Symbol, p: Symbol, pos: Position) =>
-        Option.when(!s.isNonBottomSubClass(definitions.ListClass) && p == definitions.ConsClass)(
-          CodeStyleNonErrorMessages.OVERLY_SPECIFIC_LIST_PATTERN)
+        if (!s.isNonBottomSubClass(definitions.ListClass) && p == definitions.ConsClass)
+          Some(CodeStyleNonErrorMessages.OVERLY_SPECIFIC_LIST_PATTERN)
+        else None
 
       val testList = (s: Symbol, p: Symbol, pos: Position) =>
-        Option.when(!s.isNonBottomSubClass(definitions.ListClass) && p == definitions.ListClass)(
-          CodeStyleNonErrorMessages.OVERLY_SPECIFIC_LIST_PATTERN)
+        if (!s.isNonBottomSubClass(definitions.ListClass) && p == definitions.ListClass)
+          Some(CodeStyleNonErrorMessages.OVERLY_SPECIFIC_LIST_PATTERN)
+        else None
 
       val testSeq = (s: Symbol, p: Symbol, pos: Position) =>
-        Option.when(
+        if (
           p == definitions.SeqClass &&
             s.isNonBottomSubClass(CollectionSeqClass) &&
             !s.isNonBottomSubClass(definitions.SeqClass) &&
-            !sourceAt(pos).contains("immutable.Seq"))(CodeStyleNonErrorMessages.OVERLY_SPECIFIC_SEQ_PATTERN)
+            !sourceAt(pos).contains("immutable.Seq")) Some(CodeStyleNonErrorMessages.OVERLY_SPECIFIC_SEQ_PATTERN)
+        else None
 
       def check(
           scrut: Type,

@@ -183,14 +183,14 @@ object ThreadStatUtil {
 
   def threadsSnapshot(): ThreadStateSnapshot = {
     val activeThreads = ThreadDumper.allThreads
-    val activeThreadIds = activeThreads.map(_.threadId)
+    val activeThreadIds = activeThreads.map(_.getId)
 
     val userTimes = threadsBean.getThreadUserTime(activeThreadIds)
     val cpuTimes = threadsBean.getThreadCpuTime(activeThreadIds)
     val allocations = threadsBean.getThreadAllocatedBytes(activeThreadIds)
 
     val userThreadStats: Map[Long, ThreadStatRaw] = activeThreads.zipWithIndex.map { case (thread, idx) =>
-      thread.threadId -> ThreadStatRaw(thread.getName, thread.threadId, cpuTimes(idx), userTimes(idx), allocations(idx))
+      thread.getId -> ThreadStatRaw(thread.getName, thread.getId, cpuTimes(idx), userTimes(idx), allocations(idx))
     }.toMap
 
     import scala.jdk.CollectionConverters._

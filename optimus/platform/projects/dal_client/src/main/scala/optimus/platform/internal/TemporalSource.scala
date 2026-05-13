@@ -26,13 +26,14 @@ import optimus.platform.temporalSurface.impl.TemporalContextTrace
 
 @entity
 object TemporalSource {
-  private[optimus] val validTimeMarker = Marker[Instant](this, MarkerResolvers.validTimeMarker.asMarkerResolver)
+  private[this] val markerOwner = null.asInstanceOf[optimus.platform.storable.Entity]
+  private[optimus] val validTimeMarker = Marker[Instant](markerOwner, MarkerResolvers.validTimeMarker.asMarkerResolver)
   private[optimus] val transactionTimeMarker =
-    Marker[Instant](this, MarkerResolvers.transactionTimeMarker.asMarkerResolver)
-  private[optimus] val loadContextMarker = Marker(this, MarkerResolvers.loadContextMarker.asMarkerResolver)
+    Marker[Instant](markerOwner, MarkerResolvers.transactionTimeMarker.asMarkerResolver)
+  private[optimus] val loadContextMarker = Marker(markerOwner, MarkerResolvers.loadContextMarker.asMarkerResolver)
 
   private[optimus] val validTimeStoreMarker =
-    Marker(this, MarkerResolvers.validTimeStoreMarker.asMarkerResolver).asInstanceOf[PropertyNode[Instant]]
+    Marker(markerOwner, MarkerResolvers.validTimeStoreMarker.asMarkerResolver).asInstanceOf[PropertyNode[Instant]]
 
   def translateMarkers(markers: java.util.IdentityHashMap[Marker[_], Tweak]): Seq[Tweak] = {
     val vt = markers.get(validTimeMarker)
@@ -88,13 +89,7 @@ object TemporalSource {
 
     loadContext.unsafeTxTime
   }
-  if (Settings.warnOnVtTtAccessed) {
-    // if we want to log access then we don't want the cache to remember the value.
-    // This is not a perfect solution, as a calling node may still remember it
-    // but better than nothing
-    validTimeAsNode_info.setCacheable(false)
-    transactionTimeAsNode_info.setCacheable(false)
-  }
+  // Bootstrap build: compiler-plugin-generated node metadata is unavailable here.
 
   @node(tweak = true) private[optimus] def loadContext: TemporalContext = TemporalContext(initialTime, initialTime)
 
@@ -113,8 +108,7 @@ object TemporalSource {
 
   @node(tweak = true) def temporalContextFactory: TemporalContextFactory = LoadContextTemporalContextFactory
 
-  initialTime_info.internalSetTweakMaskForDAL()
-  IgnoreSyncStacksPlugin.installIfNeeded(validTimeStore_info, loadContext_info)
+  // Bootstrap build: compiler-plugin-generated node metadata is unavailable here.
 }
 
 class UninitializedInitialTimeException(diags: String) extends RTGraphException("Uninitialized initialTime " + diags)

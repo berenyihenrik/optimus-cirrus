@@ -152,7 +152,7 @@ object SchedulerDiagnosticUtils {
     // thread can be null if OGLogicalThread was created but didn't run yet (Context.thread is set in OGLogicalThread.run)
     def addID(ctx: Context): Unit =
       if (ctx.thread ne null)
-        threadIds.add(ctx.thread.threadId)
+        threadIds.add(ctx.thread.getId)
 
     waitWorkQueues.foreach { case ContextSnapshot(waitQueue, workQueue, externallyBlockedQueue) =>
       waitQueue.foreach(addID)
@@ -167,7 +167,7 @@ object SchedulerDiagnosticUtils {
       (waiters ++ workers ++ blocked).map { ctx =>
         // ctx is added to workers queue before calling run (which sets the schedulerContext field) so can be null
         if (ctx.thread != null)
-          ctx.thread.threadId -> Option(ctx.schedulerContext).map(_.getTaskCounter).getOrElse(0)
+          ctx.thread.getId -> Option(ctx.schedulerContext).map(_.getTaskCounter).getOrElse(0)
         else
           0L -> 0
       }

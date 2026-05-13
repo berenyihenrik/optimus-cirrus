@@ -142,15 +142,24 @@ object OptimusPluginReporter {
     classOf[Reporting#PerRunReporting].getDeclaredMethod("isSuppressed", classOf[Reporting.Message])
   }
 
-  private lazy val PerRunReporting_nowarnAction: jlr.Method = reflect.ensureAccessible {
-    classOf[Reporting#PerRunReporting].getDeclaredMethod("nowarnAction", classOf[Reporting.Message])
+  private lazy val PerRunReporting_nowarnAction: Option[jlr.Method] = {
+    try {
+      Some(reflect.ensureAccessible {
+        classOf[Reporting#PerRunReporting].getDeclaredMethod("nowarnAction", classOf[Reporting.Message])
+      })
+    } catch {
+      case _: NoSuchMethodException => None
+    }
   }
 
   def nowarnAction(global: Global, msg: Message): Action =
-    PerRunReporting_nowarnAction.invoke(global.runReporting, msg).asInstanceOf[Action]
+    PerRunReporting_nowarnAction
+      .map(_.invoke(global.runReporting, msg).asInstanceOf[Action])
+      .getOrElse(Reporting.Action.Warning)
 
   def isSuppressed(global: Global, msg: Message): Boolean = {
-    if (is212) PerRunReporting_isSuppressed.invoke(global.runReporting, msg).asInstanceOf[Boolean]
+    if (is212 || PerRunReporting_nowarnAction.isEmpty)
+      PerRunReporting_isSuppressed.invoke(global.runReporting, msg).asInstanceOf[Boolean]
     else nowarnAction(global, msg) == Reporting.Action.Silent
   }
 

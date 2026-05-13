@@ -39,7 +39,7 @@ import scala.xml.parsing.NoBindingFactoryAdapter
  */
 object XmlLoader extends XMLLoader[Elem] {
   override def adapter: FactoryAdapter = new NoBindingFactoryAdapter() {
-    override def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
+    def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
   }
 
   @nowarn("msg=10500 scala.xml.XML")
@@ -111,9 +111,10 @@ object CustomXmlLoader {
       if (!skipComments) super.adapter
       else
         new NoBindingFactoryAdapter() {
-          override def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
+          def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
         }
 
-    override def reader: XMLReader = xmlReader.getOrElse(super.reader)
+    // scala-xml 2.x no longer exposes XMLLoader.reader as an overridable member in the public API.
+    // The public bootstrap uses the configured SAXParser above and ignores custom XMLReader injection.
   }
 }

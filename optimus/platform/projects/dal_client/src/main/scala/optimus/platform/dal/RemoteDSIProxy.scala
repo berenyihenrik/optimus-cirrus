@@ -525,7 +525,7 @@ class FixedReadRemoteDSIProxyList(
 
   val electionClientListener = new LeaderElectorClientListener {
     override def update(brokers: Brokers): Unit = {
-      val listOfAllBrokers: List[String] = brokers.readBrokers ++ List(brokers.writeBroker.getOrElse(""))
+      val listOfAllBrokers: List[String] = brokers.readBrokers.toList ++ List(brokers.writeBroker.getOrElse(""))
       val currentConnections = getAvailableConnections
       if (
         maxBrokersAllowedForConnectionFromURI > currentConnections.size && currentConnections.size < listOfAllBrokers.size
@@ -650,7 +650,7 @@ class PubSubDsiProxy(
 
   override protected def shouldCloseClient(brokers: Brokers): Boolean = {
     val leader = brokers.writeBroker
-    val followers = brokers.readBrokers
+    val followers = brokers.readBrokers.toList
     PubSubDsiProxy.shouldCloseIfConnStrIsNoLongerInLeaderOrFollower(connStr, leader, followers)
   }
 

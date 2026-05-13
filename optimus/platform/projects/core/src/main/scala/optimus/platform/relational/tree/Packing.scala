@@ -77,7 +77,7 @@ object Packer {
         if (t.length > 127) state.put(-128.toByte, ((t.length >> 8) & 0xff).toByte)
         state.cache += t
         state.put((t.length & 0xff).toByte)
-        state.put(t.getBytes("ASCII").toVarArgsSeq: _*)
+        state.put(t.getBytes("ASCII").toSeq: _*)
       }
     }
   }

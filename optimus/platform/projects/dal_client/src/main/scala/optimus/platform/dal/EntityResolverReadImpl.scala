@@ -40,6 +40,7 @@ import scala.collection.Iterable
 import scala.collection.immutable.Map.Map1
 
 @entity class RawDataAccess(@transient val er: DSIResolver with EntityResolverReadImpl) {
+  private val log = getLogger(this)
   import EntityResolverReadImpl.mapResult
 
   @node @scenarioIndependent
@@ -162,23 +163,6 @@ import scala.collection.immutable.Map.Map1
 }
 
 object EntityResolverReadImpl {
-  // These will hit the private def findEntityImpl cache
-  findEntity.setCacheable(false)
-  findEntityOption.setCacheable(false)
-
-  // These will hit the private def findByReferenceImpl cache
-  findByReferenceOption.setCacheable(false)
-  findByReference.setCacheable(false)
-  findByReferenceWithType.setCacheable(false)
-
-  findEntities.setCacheable(false)
-  findEntitiesByClass.setCacheable(false)
-  getByKeyWithTemporality.setCacheable(false)
-  getByRefWithTemporality.setCacheable(false)
-  findEntitiesAuditInfo.setCacheable(false)
-  findPersistentEntities.setCacheable(false)
-  enumerateKeys.setCacheable(false)
-
   private[optimus /*platform*/ ] def mapResult[A](r: Result)(pf: PartialFunction[Result, A]) = r match {
     case ErrorResult(err, _)    => throw err
     case VoidResult             => None
@@ -189,6 +173,7 @@ object EntityResolverReadImpl {
 
 @entity
 trait EntityResolverReadImpl { this: DSIResolver =>
+  private val log = getLogger(this)
   import EntityResolverReadImpl.mapResult
 
   @async private[optimus /*platform*/ ] def asyncMapResult[A](r: Result)(f: Result => Boolean)(
@@ -339,7 +324,7 @@ trait EntityResolverReadImpl { this: DSIResolver =>
     private def toQueryTemporality(qt: QueryTemporality.At, default: QueryTemporality.At): DSIQueryTemporality.At =
       toQueryTemporality(if (qt == null) default else qt)
 
-    private[optimus] val rawDataAccess = RawDataAccess(EntityResolverReadImpl.this)
+    private[optimus] val rawDataAccess = new RawDataAccess(EntityResolverReadImpl.this)
 
   }
   private[optimus] val dataAccess = new TemporalSurfaceCachedDataAccess(temporalContextEntityResolver)
@@ -567,7 +552,7 @@ trait EntityResolverReadImpl { this: DSIResolver =>
       val qt = DSIQueryTemporality.BitempRange(TimeInterval(vf, vt), TimeInterval(tf, tt), false)
       val data = getSpaceImplWithDSITemporality(query, qt, tt)
       val vrefHolders = data.groupBy(_.vref) map { case (v, rect) =>
-        EntityVersionHolder(EntityBitemporalSpaceImpl[E](rect.toSet, toTemporalContext.unsafeTxTime))
+        EntityVersionHolder(new EntityBitemporalSpaceImpl[E](rect.toSet, toTemporalContext.unsafeTxTime))
       }
 
       // We create creationTime as flatTemporalContext so it is safe to call unsafeValidTime method here

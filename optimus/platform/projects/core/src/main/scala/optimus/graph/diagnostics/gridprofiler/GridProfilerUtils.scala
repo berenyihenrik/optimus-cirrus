@@ -324,8 +324,8 @@ object GridProfilerUtils {
     this.fileStamp = Some(fileStamp)
     this.summaryTable = Some(summaryTable)
     this.autoGenerateConfig = autoGenerateConfig
-    this.openFiles = FileInterceptor.openedFiles.asScalaUnsafeImmutable
-    this.openConnections = FileInterceptor.connectionsRaw().asScalaUnsafeImmutable
+    this.openFiles = FileInterceptor.openedFiles.asScala.toSeq
+    this.openConnections = FileInterceptor.connectionsRaw().asScala.toSeq
 
     // the registered data will be written to file and crumbs will be sent...
     if (onShutdown) ReportOnShutdown.register(suppliedDir) // ...either on shutdown
@@ -503,7 +503,7 @@ object GridProfilerUtils {
   // For subsequent tasks - only what they opened
   private[optimus] def sendFileInterceptorCrumb(id: ChainedID): Unit = {
     if (FileInterceptor.isEnabled) {
-      val files = FileInterceptor.openedFiles().asScalaUnsafeImmutable
+      val files = FileInterceptor.openedFiles().asScala.toSeq
       FileInterceptor.eraseFiles()
       if (files.nonEmpty)
         Breadcrumbs.info(

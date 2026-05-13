@@ -270,7 +270,7 @@ private[optimus] trait DalAPI extends TemporalContextAPI with PartitionMapAPI {
           case rer: RestrictedEntityResolver => rer.unrestricted
           case er: EntityResolver            => er
         }
-        val resolver = RestrictedEntityResolver(dsi, ecs, unrestrictedResolver)
+        val resolver = new RestrictedEntityResolver(dsi, ecs, unrestrictedResolver)
         ThinUntweakedScenarioState(roles, resolver)
       case _ =>
         throw new IllegalArgumentException(

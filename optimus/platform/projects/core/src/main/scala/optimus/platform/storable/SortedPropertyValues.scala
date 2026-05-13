@@ -72,7 +72,7 @@ final class SortedPropertyValues(private val names: Array[String], private val v
     }
   }
 
-  override def keySet: SortedSet[String] = SortedSet(names.toVarArgsSeq: _*)
+  override def keySet: SortedSet[String] = SortedSet(names.toSeq: _*)
 
   override def apply(name: String): Any = {
     val index = JArrays.binarySearch(names.asInstanceOf[Array[AnyRef]], name)

@@ -38,7 +38,7 @@ object RestrictedEntityResolverException
 
   require(
     !unrestricted.isInstanceOf[RestrictedEntityResolver],
-    s"unrestricted entity resolver cannot be of type ${RestrictedEntityResolver.getClass.getName}")
+    s"unrestricted entity resolver cannot be of type ${classOf[RestrictedEntityResolver].getName}")
 
   @node @scenarioIndependent private[optimus] def getSession(tryEstablish: Boolean = true): EstablishedClientSession =
     ecs

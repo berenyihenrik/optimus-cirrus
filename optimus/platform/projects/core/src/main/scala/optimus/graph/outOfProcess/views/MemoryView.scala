@@ -40,7 +40,7 @@ object MemoryViewHelper {
     if (DiagnosticSettings.outOfProcess) {
       JMXConnection.graph.getMemory(precise)
     } else {
-      ArrayBuffer(profile.clsInfos.toVarArgsSeq: _*).map(x =>
+      ArrayBuffer(profile.clsInfos.toSeq: _*).map(x =>
         MemoryView(
           x.count,
           x.size,

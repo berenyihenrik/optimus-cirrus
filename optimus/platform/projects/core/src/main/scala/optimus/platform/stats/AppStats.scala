@@ -1020,7 +1020,7 @@ trait AppStatsBasics extends AppStats {
       startCPUTotal = tmpCPUTotal
       startCompile = tmpCompile
       if (AppStatsControl.threadThreadCPUTimeSupported) {
-        startThreadID = Thread.currentThread.threadId
+        startThreadID = Thread.currentThread.getId
         startCPUThread = thrd.getCurrentThreadCpuTime
         startCPUUserThread = thrd.getCurrentThreadUserTime
       }
@@ -1029,8 +1029,8 @@ trait AppStatsBasics extends AppStats {
       ttlCPUUser.addAndGet(tmpCPUUser - startCPUUser)
       ttlCPU.addAndGet(tmpCPUTotal - startCPUTotal)
       ttlCompileTime.addAndGet(tmpCompile - startCompile)
-      if (AppStatsControl.threadThreadCPUTimeSupported && startThreadID == Thread.currentThread.threadId) {
-        startThreadID = Thread.currentThread.threadId
+      if (AppStatsControl.threadThreadCPUTimeSupported && startThreadID == Thread.currentThread.getId) {
+        startThreadID = Thread.currentThread.getId
         ttlCPUThread.addAndGet(thrd.getCurrentThreadCpuTime - startCPUThread)
         ttlCPUUserThread.addAndGet(thrd.getCurrentThreadUserTime - startCPUUserThread)
         startThreadID = 0

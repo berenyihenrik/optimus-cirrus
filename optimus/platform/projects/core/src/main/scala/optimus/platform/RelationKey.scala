@@ -72,7 +72,7 @@ trait RelationKey[-T] {
   // the generated methods ourself otherwise the asyncgraph transform won't actually treat
   // this as a node
   @nodeSync def of(t: T): AnyRef // gets the key of t
-  def of$queued(t: T): NodeFuture[AnyRef]
+  def of$queued(t: T): NodeFuture[AnyRef] = ???
 
   def fields: Seq[String] // gets the names of the fields which make up the key
 

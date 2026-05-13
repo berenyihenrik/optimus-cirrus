@@ -1,0 +1,112 @@
+pluginManagement {
+  repositories {
+    gradlePluginPortal()
+    mavenCentral()
+  }
+}
+
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories {
+    mavenCentral()
+  }
+}
+
+rootProject.name = 'optimus-cirrus-bootstrap'
+
+include(
+  // buildtool
+  'buildtool-core',
+  'buildtool-format',
+  'buildtool-runconf',
+  'buildtool-rest',
+  'buildtool-app',
+
+  // platform bootstrap chain
+  'platform-annotations',
+  'platform-alarms',
+  'platform-scala-compat',
+  'platform-spray-json',
+  'platform-core-config',
+  'platform-core-macro',
+  'platform-stagingplugin',
+  'platform-entityplugin',
+  'platform-entityagent',
+  'platform-collections',
+  'platform-debugger',
+  'platform-inputs',
+  'platform-instrumentation',
+  'platform-dal-client',
+  'platform-dal-core',
+  'platform-dal-environment',
+  'platform-utils',
+  'platform-breadcrumbs',
+  'platform-core',
+  'platform-priql',
+  'platform-priql-dal',
+  'platform-priql-dal-persistence',
+  'platform-versioning-runtime',
+  'platform-platform',
+
+  // stratosphere
+  'stratosphere-bootstrap',
+  'stratosphere-common-macros',
+  'stratosphere-common',
+
+  // DHT (remote cache graph)
+  'dht-digest',
+  'dht-common3',
+  'dht-client3',
+
+  // compile-discovered stragglers needed by selected modules
+  'gsf-breadcrumbs',
+  'platform-bitbucket-utils',
+  'platform-security-akka-http-client'
+  ,'silverking-utils'
+  ,'silverking'
+)
+
+project(':buildtool-core').projectDir = file('optimus/buildtool/projects/core')
+project(':buildtool-format').projectDir = file('optimus/buildtool/projects/format')
+project(':buildtool-runconf').projectDir = file('optimus/buildtool/projects/runconf')
+project(':buildtool-rest').projectDir = file('optimus/buildtool/projects/rest')
+project(':buildtool-app').projectDir = file('optimus/buildtool/projects/app')
+
+project(':platform-annotations').projectDir = file('optimus/platform/projects/annotations')
+project(':platform-alarms').projectDir = file('optimus/platform/projects/alarms')
+project(':platform-scala-compat').projectDir = file('optimus/platform/projects/scala_compat')
+project(':platform-spray-json').projectDir = file('optimus/platform/projects/spray_json')
+project(':platform-core-config').projectDir = file('optimus/platform/projects/core_config')
+project(':platform-core-macro').projectDir = file('optimus/platform/projects/core_macro')
+project(':platform-stagingplugin').projectDir = file('optimus/platform/projects/stagingplugin')
+project(':platform-entityplugin').projectDir = file('optimus/platform/projects/entityplugin')
+project(':platform-entityagent').projectDir = file('optimus/platform/projects/entityagent')
+project(':platform-collections').projectDir = file('optimus/platform/projects/collections')
+project(':platform-debugger').projectDir = file('optimus/platform/projects/debugger')
+project(':platform-inputs').projectDir = file('optimus/platform/projects/inputs')
+project(':platform-instrumentation').projectDir = file('optimus/platform/projects/instrumentation')
+project(':platform-dal-client').projectDir = file('optimus/platform/projects/dal_client')
+project(':platform-dal-core').projectDir = file('optimus/platform/projects/dal_core')
+project(':platform-dal-environment').projectDir = file('optimus/platform/projects/dal_environment')
+project(':platform-utils').projectDir = file('optimus/platform/projects/utils')
+project(':platform-breadcrumbs').projectDir = file('optimus/platform/projects/breadcrumbs')
+project(':platform-core').projectDir = file('optimus/platform/projects/core')
+project(':platform-priql').projectDir = file('optimus/platform/projects/priql')
+project(':platform-priql-dal').projectDir = file('optimus/platform/projects/priql_dal')
+project(':platform-priql-dal-persistence').projectDir = file('optimus/platform/projects/priql_dal_persistence')
+project(':platform-versioning-runtime').projectDir = file('optimus/platform/projects/versioning_runtime')
+project(':platform-platform').projectDir = file('optimus/platform/projects/platform')
+project(':platform-bitbucket-utils').projectDir = file('optimus/platform/projects/bitbucket-utils')
+project(':platform-security-akka-http-client').projectDir = file('optimus/platform/projects/security_akka_http-client')
+
+project(':stratosphere-bootstrap').projectDir = file('optimus/stratosphere/bootstrap')
+project(':stratosphere-common-macros').projectDir = file('optimus/stratosphere/common-macros')
+project(':stratosphere-common').projectDir = file('optimus/stratosphere/common')
+
+project(':dht-digest').projectDir = file('optimus/dht/projects/digest')
+project(':dht-common3').projectDir = file('optimus/dht/projects/common3')
+project(':dht-client3').projectDir = file('optimus/dht/projects/client3')
+
+project(':gsf-breadcrumbs').projectDir = file('optimus/gsf/projects/gsf_breadcrumbs')
+project(':silverking-utils').projectDir = file('optimus/silverking/projects/silverking_utils')
+project(':silverking').projectDir = file('optimus/silverking/projects/silverking')

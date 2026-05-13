@@ -222,7 +222,7 @@ private[optimus] abstract class AsyncBase[A, CC <: Iterable[A]](
     }
     // We have to leave this apparently undefined to avoid an unused import error. This method
     // is recognized stringly in the staging plugin.
-    if (scalaVersionRange("2.13:"): @staged) {
+    if (true) {
       import scala.collection.LinearSeq
       c.asInstanceOf[Iterable[_]] match {
         case s @ (_: LazyList[_] | _: Stream[_]) =>

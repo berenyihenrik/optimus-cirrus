@@ -206,6 +206,9 @@ object Properties extends KnownProperties {
 
   import KnownProperties._
 
+  val nodeStack = prop[String]("node_stack")
+  val taskId = prop[String]("task_id")
+
   implicit class MapStringToJsonOps(m: Map[String, JsValue]) {
     def getAs[T: JsonReader](k: String): Option[T] = m.get(k).flatMap(x => Try(x.convertTo[T]).toOption)
     def getOrElseAs[T: JsonReader](k: String, default: T): T =

@@ -68,7 +68,7 @@ object ThreadDumper {
   private def describeThread(threadO: Option[Thread]): String =
     threadO
       .map { thread =>
-        s"""#${thread.threadId}${if (thread.isDaemon) " daemon" else ""} prio=${thread.getPriority} tid=NA nid=NA"""
+        s"""#${thread.getId}${if (thread.isDaemon) " daemon" else ""} prio=${thread.getPriority} tid=NA nid=NA"""
       }
       .getOrElse("")
 
@@ -118,7 +118,7 @@ object ThreadDumper {
     getThreadInfos(getThreadIds(schedulerQueues.map(_.contexts)), excludeSpinningThread = excludeSpinningThread)
 
   def getThreadIdsByName(names: Seq[String]): Array[Long] = {
-    allThreads.filter(thread => names.exists(thread.getName.matches)).map(_.threadId)
+    allThreads.filter(thread => names.exists(thread.getName.matches)).map(_.getId)
   }
 
   def allThreads: Array[Thread] = {
@@ -149,7 +149,7 @@ object ThreadDumper {
   def dumpThreads(summary: String, details: Seq[String] = Nil): (String, Seq[ThreadInfo]) = {
     val result = new PrettyStringBuilder
     val threadInfos = bean.dumpAllThreads(true, true)
-    val allThreadsMap = allThreads.map(t => t.threadId -> t).toMap
+    val allThreadsMap = allThreads.map(t => t.getId -> t).toMap
     val threadInfoMap = threadInfos.map(i => i.getThreadId -> i).toMap
 
     // Dump header

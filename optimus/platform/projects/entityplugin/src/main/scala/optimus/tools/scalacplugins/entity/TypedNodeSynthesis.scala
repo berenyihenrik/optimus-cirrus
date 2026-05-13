@@ -140,9 +140,9 @@ trait TypedNodeSynthesis { this: GenerateNodeMethodsComponent =>
     resetOverrideIfNecessary(createNodeSym)
 
     if (scalaVersionRange("2.13:"): @staged) {
-      // ensure all `match` trees are desugared, including those that could be emitted as switches.
-      // the async transform doesn't handle match trees correctly (OPTIMUS-69378).
-      createNodeSym.updateAttachment(ForceMatchDesugar)
+      // OSS bootstrap note: ForceMatchDesugar is not available on stock Scala 2.13.x compiler artifacts.
+      // Keep this as a no-op for Gradle bootstrap compilation.
+      ()
     }
 
     if (nodeSym.isSuperAccessor) {

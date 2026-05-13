@@ -272,7 +272,7 @@ object EntityEventModule {
     @node @scenarioIndependent def all =
       data.toSeq
         .map { case SelectSpaceResult.Rectangle(txInterval, vtInterval, vref, eref, peOpt) =>
-          EntityRectangleImpl[A](eref, vref, rtt, vtInterval, txInterval, peOpt)
+          new EntityRectangleImpl[A](eref, vref, rtt, vtInterval, txInterval, peOpt)
         }
         .sortWith { case (l, r) => l.isBefore(r) }
 
@@ -384,7 +384,7 @@ object EntityEventModule {
       require(!entity.dal$isTemporary, "Cannot load the valid timeline for the entity that is not loaded from DAL.")
       val tt = getEntityTransactionTime(entity)
       val res = DALImpl.resolver.getEntityEventValidTimeline(entity.dal$entityRef, tt, None)
-      EntityValidTimelineImpl[A](res, tt, entity.dal$entityRef)
+      new EntityValidTimelineImpl[A](res, tt, entity.dal$entityRef)
     }
 
     @node def validTimeline(fromTime: Instant, toTime: Instant): EntityValidTimeline[A] = {
@@ -394,7 +394,7 @@ object EntityEventModule {
         entity.dal$entityRef,
         tt,
         Some(ValidTimeInterval(fromTime, toTime)))
-      EntityValidTimelineImpl[A](res, tt, entity.dal$entityRef)
+      new EntityValidTimelineImpl[A](res, tt, entity.dal$entityRef)
     }
 
     @node def transactionTimeline: EntityTransactionTimeline[A] = {
@@ -471,7 +471,7 @@ object EntityEventModule {
         case QueryTemporality.BitempRange(vtRange, ttRange, _) => (Some(vtRange), Some(ttRange))
         case QueryTemporality.All                              => (None, None)
       }
-      EntityBitemporalSpaceImpl[A](data.toSet, rtt, vtInterval, ttInterval)
+      new EntityBitemporalSpaceImpl[A](data.toSet, rtt, vtInterval, ttInterval)
     }
 
     @node @scenarioIndependent def getBitemporalSpaceWithFilter[A <: Entity](
@@ -515,7 +515,7 @@ object EntityEventModule {
       val (vtInterval, ttInterval) = getVtTtIntervalsFromTemporalContexts(fromTemporalContext, toTemporalContext, rtt)
       val qt = QueryTemporality.BitempRange(vtInterval, ttInterval, false)
       val data = DALImpl.resolver.getSpaceByRefWithTemporality(ref, qt, rtt)
-      EntityBitemporalSpaceImpl[A](data.toSet, rtt, Some(vtInterval), Some(ttInterval))
+      new EntityBitemporalSpaceImpl[A](data.toSet, rtt, Some(vtInterval), Some(ttInterval))
     }
 
     @node @scenarioIndependent private[optimus] def getEntityVersionsInRangeWithoutManifest[A <: Entity](
@@ -530,7 +530,7 @@ object EntityEventModule {
         typeName,
         rangeQueryOpts)
       val vrefHolders = data.groupBy(_.vref) map { case (_, rect) =>
-        EntityVersionHolder(EntityBitemporalSpaceImpl[A](rect.toSet, toTemporalContext.unsafeTxTime))
+        EntityVersionHolder(new EntityBitemporalSpaceImpl[A](rect.toSet, toTemporalContext.unsafeTxTime))
       }
       vrefHolders.toSeq.sortBy(vr => (vr.creationContext.unsafeTxTime, vr.creationContext.unsafeValidTime))
     }
@@ -702,12 +702,12 @@ object EntityEventModule {
             val changeList = changes map { case ChangeHolder(parent, childVersionHolder) =>
               val parentHolder = parent.rectOpt match {
                 case Some(rect) =>
-                  Some(EntityVersionHolder(EntityBitemporalSpaceImpl[A](vrefData(rect.vref).toSet, rtt)))
+                  Some(EntityVersionHolder(new EntityBitemporalSpaceImpl[A](vrefData(rect.vref).toSet, rtt)))
                 case _ => None
               }
               val childHolder = childVersionHolder.rectOpt match {
                 case Some(rect) =>
-                  Some(EntityVersionHolder(EntityBitemporalSpaceImpl[A](vrefData(rect.vref).toSet, rtt)))
+                  Some(EntityVersionHolder(new EntityBitemporalSpaceImpl[A](vrefData(rect.vref).toSet, rtt)))
                 case _ => None
               }
               val unsafeValidTime = childVersionHolder.unsafeValidTime

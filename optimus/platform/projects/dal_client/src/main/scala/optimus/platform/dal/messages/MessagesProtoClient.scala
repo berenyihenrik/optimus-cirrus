@@ -140,42 +140,10 @@ object MessagesProtoClient extends CommandProtoSerialization {
     }
 
     override def adapt(v: NodeTask, ec: OGSchedulerContext): Boolean = {
-      v match {
-        case node: PublishCommandScheduler.syncPublishCmd$node =>
-          try {
-            val nodeWithScheduler = NodeWithScheduler(ec.scheduler, node, 0L, NoPreCalc)
-            // batchScope exit happens in MessageContexts when we completeWithException/completeWithResult
-            node.scenarioStack.batchScope.enterDSI(node)
-            val payload = MessagesClient.generateMessagesPayload(node.cmd, node.clientBrkCtx)
-            val req =
-              ClientRequest.write(
-                completable = nodeWithScheduler,
-                nodeID = payload.publisherChainId,
-                clientSessionCtx = node.clientSesCtx,
-                commands = Seq(node.cmd),
-                redirectionInfo = None,
-                lastWitnessedTxTimeOpt = None,
-                callerDetail = None
-              )
-            node.protoClient.tcpRequestSender.assertConnected()
-            node.requestBatcher.offer(req)
-          } catch {
-            case e: Exception =>
-              log.error(
-                s"Caught exception while sync send from MessagesProtoClient ${e.getClass.getName} - ${e.getMessage}",
-                e)
-              node.completeWithException(e, ec)
-          }
-          true
-        case _ =>
-          log.warn("Received unsupported task type " + v)
-          false
-      }
+      log.warn("Received unsupported task type " + v)
+      false
     }
   }
-
-  syncPublishCmd_info.setCacheable(false)
-  syncPublishCmd_info.setPlugin(batchSenderPlugin)
 }
 
 class MessagesProtoClient(
