@@ -35,11 +35,12 @@ import optimus.buildtool.utils.HashedContent
 import optimus.buildtool.utils.PathUtils
 import optimus.buildtool.utils.Utils
 import optimus.platform._
+import optimus.platform.util.Log
 import com.github.plokhotnyuk.jsoniter_scala.core.writeToStream
 
 import scala.collection.immutable.{IndexedSeq, Seq}
 
-@entity trait ScopeProcessor {
+@entity trait ScopeProcessor extends Log {
   import ScopeProcessor._
 
   def artifactType: ProcessorArtifactType
@@ -172,12 +173,11 @@ import scala.collection.immutable.{IndexedSeq, Seq}
 }
 
 object ScopeProcessor {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // This is the node through which processing is initiated. It's very important that we don't lose these from
   // cache (while they are still running at least) because that can result in reprocessing of the same scope
   // due to a (potentially large) race between checking if the output artifacts are on disk and actually writing
   // them there after processing completes.
-  processInputs.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   val baseRelPath: RelativePath = RelativePath("processed")
 

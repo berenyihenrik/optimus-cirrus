@@ -163,7 +163,7 @@ public class InstrumentationCmds {
   private static List<String> readResource(String filename) throws IOException {
     List<String> lines;
     try (var resource = ClassLoader.getSystemResourceAsStream(filename)) {
-      assert resource != null;
+      if (resource == null) return null;
       var reader = new BufferedReader(new InputStreamReader(resource, StandardCharsets.UTF_8));
       lines = reader.lines().collect(Collectors.toList());
     }

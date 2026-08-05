@@ -19,6 +19,7 @@ import scala.collection.mutable
 
 object CancellationManager {
   private val log = getLogger(this)
+  private object CoreApiCompat extends optimus.core.CoreAPI
 }
 
 /**
@@ -33,6 +34,7 @@ object CancellationManager {
  * Note also that you need to set -Doptimus.cancellation=true for this to work properly.
  */
 class CancellationManager {
+  import CancellationManager.CoreApiCompat
   import CancellationManager.log
 
   private val cancellationScopes = mutable.Set.empty[CancellationScope]
@@ -46,8 +48,8 @@ class CancellationManager {
       cancellationScopes.add(scope)
     }
 
-    val result = asyncResult {
-      val result = withCancellation(scope) {
+    val result = CoreApiCompat.asyncResult {
+      val result = CoreApiCompat.withCancellation(scope) {
         f()
       }
 

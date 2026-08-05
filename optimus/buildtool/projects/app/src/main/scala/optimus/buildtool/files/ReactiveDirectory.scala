@@ -89,7 +89,7 @@ import optimus.platform._
 @entity trait ReactiveDirectory extends Directory with DirectoryEntity {
   import ReactiveDirectory._
 
-  private val _version = DirectoryVersion(pathString)
+  private val _version = new DirectoryVersion(pathString)
   @node final def declareVersionDependence(): Unit = _version.establishDependency()
 
   @node final def listFiles: Seq[FileAsset] = {
@@ -114,7 +114,7 @@ import optimus.platform._
 
 object ReactiveDirectory {
   @entity private class DirectoryVersion(path: String) extends TrackedExternalState
-  @entersGraph def tweakVersion(p: Path): Tweak = DirectoryVersion(Pathed.pathString(p)).tweakVersion()
+  @entersGraph def tweakVersion(p: Path): Tweak = new DirectoryVersion(Pathed.pathString(p)).tweakVersion()
 
   @entity private[files] class SimpleReactiveDirectory(
       val path: Path,

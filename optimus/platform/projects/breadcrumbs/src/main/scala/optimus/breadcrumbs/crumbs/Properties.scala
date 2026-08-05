@@ -692,6 +692,7 @@ object Properties extends KnownProperties {
   val stackTrace = prop[Seq[String]]
   val remoteException = prop[Throwable]
   val batchSize = propI
+  val batchId = propI
   val pricingDate = prop[String]
   val dalReqUuid = prop[String]
   val tStarted = prop[ZonedDateTime]

@@ -13,8 +13,7 @@ package optimus.platform.storable
 
 import optimus.platform.annotations.deprecating
 
-@deprecating(
-  suggestion = "Only used in IntradayPubSub and should be removed when it stops using CPS based reactive notifications")
+@deprecating("Only used in IntradayPubSub and should be removed when it stops using CPS based reactive notifications")
 object EntityReferencePublic {
   type FinalReferenceP = FinalReference
   type FinalTypedReferenceP = FinalTypedReference

@@ -158,11 +158,11 @@ class DALEntityBitemporalSpaceProvider(
             eref,
             from map { fr =>
               EntityVersionHolder(
-                EntityBitemporalSpaceImpl[T](Set(fr), fr.txInterval.from, Some(fr.vtInterval), Some(fr.txInterval)))
+                new EntityBitemporalSpaceImpl[T](Set(fr), fr.txInterval.from, Some(fr.vtInterval), Some(fr.txInterval)))
             },
             to map { t =>
               EntityVersionHolder(
-                EntityBitemporalSpaceImpl[T](Set(t), t.txInterval.from, Some(t.vtInterval), Some(t.txInterval)))
+                new EntityBitemporalSpaceImpl[T](Set(t), t.txInterval.from, Some(t.vtInterval), Some(t.txInterval)))
             },
             None
           )

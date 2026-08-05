@@ -34,12 +34,12 @@ object TemporalContextDeserializer
   private[this] def helper(proto: TemporalContextProto): TemporalSurface = {
     val vt: Option[Instant] =
       if (proto.hasValidTime)
-        Some(fromProto(proto.getValidTime))
+        Some(InstantSerializer.deserialize(proto.getValidTime))
       else
         None
     val tt: Option[Instant] =
       if (proto.hasTransactionTime)
-        Some(fromProto(proto.getTransactionTime))
+        Some(InstantSerializer.deserialize(proto.getTransactionTime))
       else
         None
     val matcher: Option[TemporalSurfaceMatcher] =

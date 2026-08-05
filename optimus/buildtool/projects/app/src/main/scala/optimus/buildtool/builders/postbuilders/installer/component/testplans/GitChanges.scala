@@ -34,7 +34,7 @@ import java.nio.file.Paths
       ignoredPaths: Seq[String]
   ): GitChanges = {
     val changesByScopes = gitOpt.map(git => changedPaths(git, ignoredPaths)).map(scopeConfigSource.changesByScopes)
-    GitChanges(changesByScopes, scopeConfigSource)
+    new GitChanges(changesByScopes, scopeConfigSource)
   }
 
   @node def changedPaths(git: GitLog, ignoredPaths: Seq[String]): Set[Path] = {

@@ -12,7 +12,6 @@
 package optimus.platform.util
 
 import scala.collection.immutable.Range.BigDecimal
-import java.math.BigDecimal.{valueOf => toBD}
 
 object MathUtil {
 
@@ -23,11 +22,20 @@ object MathUtil {
    * a list rather than a Range for simplicity
    */
   def doubleRangeInclusive(start: Double, end: Double, step: Double): List[Double] =
-    BigDecimal.inclusive(toBD(start), toBD(end), toBD(step)).toList.map(_.doubleValue)
+    BigDecimal
+      .inclusive(
+        java.math.BigDecimal.valueOf(start),
+        java.math.BigDecimal.valueOf(end),
+        java.math.BigDecimal.valueOf(step))
+      .toList
+      .map(_.doubleValue)
 
   /**
    * Exclusive version of doubleRange 1 to 10 step 1 will not include 10
    */
   def doubleRangeExclusive(start: Double, end: Double, step: Double): List[Double] =
-    BigDecimal(toBD(start), toBD(end), toBD(step)).toList.map(_.doubleValue)
+    BigDecimal(
+      java.math.BigDecimal.valueOf(start),
+      java.math.BigDecimal.valueOf(end),
+      java.math.BigDecimal.valueOf(step)).toList.map(_.doubleValue)
 }

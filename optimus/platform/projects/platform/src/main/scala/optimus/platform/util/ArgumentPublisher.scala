@@ -11,6 +11,7 @@
  */
 package optimus.platform.util
 
+import optimus.scala212.DefaultSeq._
 import scala.jdk.CollectionConverters._
 import optimus.breadcrumbs.Breadcrumbs
 import optimus.breadcrumbs.ChainedID

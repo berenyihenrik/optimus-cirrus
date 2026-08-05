@@ -117,9 +117,9 @@ object MultiLevelStore {
 object MultiLevelCache {
   def apply(caches: ArtifactCache with HasArtifactStore*): MultiLevelCache = caches match {
     case c1 +: tail if tail.size > 1 =>
-      MultiLevelCache(MultiLevelStore(caches.map(_.store): _*), c1, apply(tail: _*))
+      new MultiLevelCache(MultiLevelStore(caches.map(_.store): _*), c1, apply(tail: _*))
     case Seq(c1, c2) =>
-      MultiLevelCache(MultiLevelStore(c1.store, c2.store), c1, c2)
+      new MultiLevelCache(MultiLevelStore(c1.store, c2.store), c1, c2)
     case _ =>
       throw new IllegalArgumentException(s"MultiLevelCaches must have at least two members: $caches")
   }

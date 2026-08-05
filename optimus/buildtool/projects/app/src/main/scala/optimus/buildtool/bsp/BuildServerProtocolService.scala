@@ -135,10 +135,10 @@ class BuildServerProtocolService(
   }
 
   private[bsp] val structureHasher =
-    StructureHasher(hasher, builder, scalaVersionConfig, pythonBspConfig.pythonEnabled, depMetadataResolvers)
+    new StructureHasher(hasher, builder, scalaVersionConfig, pythonBspConfig.pythonEnabled, depMetadataResolvers)
 
   private[bsp] val structureBuilder =
-    StructureBuilder(
+    new StructureBuilder(
       builder,
       scalaVersionConfig,
       pythonBspConfig.pythonEnabled,

@@ -12,6 +12,7 @@
 package optimus.platform.util.scenariomap
 
 import optimus.platform._
+import optimus.platform.util.ScenarioMapNodeInfoBootstrapCompat
 import optimus.ui.ClearEntityInstanceTweaksGesture
 import optimus.ui.ClearTweaksGesture
 import optimus.ui.HandlerResult
@@ -29,7 +30,7 @@ import optimus.ui.HandlerResult
 
 object Store {
   // we can implement alternate storage if needed
-  def direct[K, V](tag: AnyRef): Store[K, V] = Direct.Impl(tag)
+  def direct[K, V](tag: AnyRef): Store[K, V] = new Direct.Impl[K, V](tag)
 }
 
 private[scenariomap] object Direct {
@@ -43,7 +44,8 @@ private[scenariomap] object Direct {
       out.result()
     }
 
-    def clear: HandlerResult = HandlerResult.withGesture(ClearEntityInstanceTweaksGesture(this))
+    def clear: HandlerResult =
+      HandlerResult.withGesture(ClearEntityInstanceTweaksGesture(this.asInstanceOf[optimus.platform.storable.Entity]))
 
     @async def put(updated: Map[K, V]): Seq[Tweak] = {
       val values = updated.toSeq.map { case (k, v) => Tweak.byValue(get(k) := Some(v)) }
@@ -83,7 +85,10 @@ private[scenariomap] object Direct {
     }
   }
 
-  Impl.get.setCacheable(false)
-  Impl.keySet.setCacheable(false)
-  Impl.transformIntoMap.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.scenariomap.Direct$Impl$", "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.scenariomap.Direct$Impl$", "keySet", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(
+    "optimus.platform.util.scenariomap.Direct$Impl$",
+    "transformIntoMap",
+    enable = false)
 }

@@ -12,8 +12,11 @@
 package optimus.platform
 
 import optimus.core.needsPlugin
-import optimus.graph.{Node, NodeClsIDSupport, NodeKey}
-import optimus.platform.PluginHelpers.toNodeFactory
+import optimus.graph.Node
+import optimus.graph.NodeClsIDSupport
+import optimus.graph.NodeFuture
+import optimus.graph.NodeKey
+import optimus.platform.PluginHelpers.{toNode, toNodeFactory}
 import optimus.platform.annotations._
 import optimus.platform.internal.WithOptimusMacroReporter
 import optimus.utils.MacroUtils.splice
@@ -114,12 +117,14 @@ object TweakableNodeFunction {
 
   private[optimus] final case class FromNodeKey[T](key: NodeKey[T]) extends TweakableNodeFunction[T] {
     @node def apply(): T = asyncLookupAndGet(key.tidyKey.asInstanceOf[NodeKey[T]])
+    def apply$queued(): NodeFuture[T] = asyncLookupAndGet$queued(key.tidyKey.asInstanceOf[NodeKey[T]])
     @node def tweakTo(t: T): Seq[Tweak] = SimpleValueTweak(key.tidyKey.asInstanceOf[NodeKey[T]])(t) :: Nil
   }
 
   private final case class FunctionProxy[T](get: NodeFunction0[T], set: NodeFunction1[T, Seq[Tweak]])
       extends TweakableNodeFunction[T] {
     @node def apply(): T = get()
+    def apply$queued(): NodeFuture[T] = get.apply$queued()
     @node def tweakTo(newValue: T): Seq[Tweak] = set(newValue)
   }
 
@@ -130,6 +135,7 @@ object TweakableNodeFunction {
       copyWithChange: (T, F) => T)
       extends TweakableNodeFunction[F] {
     @node def apply(): F = extract(underlying.apply())
+    def apply$queued(): NodeFuture[F] = toNode(apply _).enqueue
     @node def tweakTo(newValue: F): Seq[Tweak] = underlying.tweakTo(copyWithChange(underlying.apply(), newValue))
   }
 
@@ -143,6 +149,7 @@ object TweakableNodeFunction {
       val t = underlying.apply()
       asyncGet(out(t).enqueue)
     }
+    def apply$queued(): NodeFuture[S] = toNode(apply _).enqueue
 
     @node def tweakTo(s: S): Seq[Tweak] = {
       val t = asyncGet(in(s).enqueue)
@@ -166,7 +173,7 @@ object TweakableNodeFunction {
    */
   @impure
   def uniqueWithInitialValue[T](initialValue: T): TweakableNodeFunction[T] = {
-    val storage: UniqueValue[T] = UniqueValue.uniqueInstance(initialValue)
+    val storage: UniqueValue[T] = new UniqueValue[T](initialValue)
     FromNodeKey[T](nodeKeyOf(storage.value))
   }
 

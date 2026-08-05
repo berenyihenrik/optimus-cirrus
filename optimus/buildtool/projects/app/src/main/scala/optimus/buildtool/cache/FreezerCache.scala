@@ -52,8 +52,8 @@ import scala.util.control.NonFatal
 object FreezerStoreConf {
   @async def load(mischiefOptions: MischiefOptions): FreezerStoreConf =
     mischiefOptions.freezer match {
-      case Some(fz) => ActiveFreezerStore(fz, asNode { scope => mischiefOptions.mischief(scope).nonEmpty })
-      case None     => RecordingOnlyFreezerStore()
+      case Some(fz) => new ActiveFreezerStore(fz, asNode { scope => mischiefOptions.mischief(scope).nonEmpty })
+      case None     => new RecordingOnlyFreezerStore()
     }
 }
 
@@ -181,5 +181,5 @@ object FreezerCache {
       conf: FreezerStoreConf,
       compilePathBuilder: CompilePathBuilder
   ): SimpleArtifactCache[CustomFreezerStore] =
-    SimpleArtifactCache(CustomFreezerStore(conf, compilePathBuilder), cacheMode = CacheMode.ReadWrite)
+    new SimpleArtifactCache(new CustomFreezerStore(conf, compilePathBuilder), cacheMode = CacheMode.ReadWrite)
 }

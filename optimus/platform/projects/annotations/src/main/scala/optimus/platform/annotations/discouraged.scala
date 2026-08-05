@@ -3,7 +3,7 @@ package optimus.platform.annotations
 import scala.annotation.StaticAnnotation
 
 final class discouraged extends StaticAnnotation
-final class deprecating(message: String = "") extends StaticAnnotation
+final class deprecating(message: String = "", suggestion: String = "") extends StaticAnnotation
 final class deprecatingNew extends StaticAnnotation
 final class nodeSync extends StaticAnnotation
 final class parallelizable extends StaticAnnotation

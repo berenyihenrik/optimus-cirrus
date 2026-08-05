@@ -15,7 +15,7 @@ import optimus.buildtool.compilers.zinc.ZincIncrementalMode
 import optimus.platform._
 
 object IncrementalMode {
-  val None = IncrementalMode(ZincIncrementalMode.None, defaultUseIncrementalArtifacts = false)
+  val None = new IncrementalMode(ZincIncrementalMode.None, defaultUseIncrementalArtifacts = false)
 }
 
 @entity class IncrementalMode(

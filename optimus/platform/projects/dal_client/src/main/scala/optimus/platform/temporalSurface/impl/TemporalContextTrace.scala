@@ -274,82 +274,90 @@ trait TraceReporter {
     }
 
     // parse to get the entity and eref info
+    val info = node.executionInfo()
     val parseResult =
       if (node.isDoneWithException) None
-      else
-        node.executionInfo() match {
-          case pluginHackDataAccess.getSingleItemDataInSurface_info =>
-            val isFinalResult = true
-            val eref = node.args()(3) // index 3 is the eref that used to get the single item data
-            node.resultObject() match {
-              case persistEntity: PersistentEntity =>
-                val entity = persistEntity.className
-                Some(Map(eref -> entity) -> isFinalResult)
-              case null =>
-                Some(
-                  Map(eref -> null) -> isFinalResult
-                ) // TODO (OPTIMUS-13108): We shouldn't pass
-              case _ =>
-                throw new IllegalArgumentException(
-                  s"result of $rootQuery must be a persistEntity when calling pluginHackDataAccess.getSingleItemDataInSurface")
-            }
-          case pluginHackDataAccess.getItemDataInSurface_info =>
-            val isFinalResult = true
-            node.resultObject() match {
-              case entityMap: Map[_, _] =>
-                // if the result is empty, then we need to manually check the sending query to get the entity info
-                if (entityMap.isEmpty) {
-                  rootQuery match {
-                    case classQuery: EntityClassBasedQuery[_] =>
-                      val entity = classQuery.targetClass.getCanonicalName
-                      Some((Map("" -> entity), isFinalResult)) // return empty ref when the result is empty
-                    case refQuery: DataQueryByEntityReference[
-                          _
-                        ] => // normally, it should not hit this because getItemDataInSurface should not accept ref query
-                      throw new IllegalArgumentException(
-                        s"getItemDataInSurface should not accept ref query: $rootQuery")
-                    case _ =>
-                      throw new IllegalArgumentException(
-                        s"root query $rootQuery should be either EntityClassBasedQuery or DataQueryByEntityReference")
-                  }
-                } else {
-                  val result = entityMap.map { case (ref, e) =>
-                    e match {
-                      case persistEntity: PersistentEntity =>
-                        val entity = persistEntity.className
-                        ref -> entity
-                      case null =>
-                        ref -> null // TODO (OPTIMUS-13108): We shouldn't pass
-                      case _ =>
-                        throw new IllegalArgumentException(s"result $e of $rootQuery must be a persistEntity")
-                    }
-                  }
-                  Some(result -> isFinalResult)
-                }
-            }
-          case pluginHackDataAccess.getClassInfoInSurface_info =>
-            val isFinalResult = false
-            val eref = node.args()(3) // index 3 is the eref
-            // if the reason is needed for logging
-            // val reason = node.args()(4) // index 4 is the reason
-            node.resultObject() match {
-              case classInfo: KnownClassInfo[_] => Some(Map(eref -> classInfo.clazz.getName) -> isFinalResult)
-              case classInfo: UnknownClassInfo  => Some(Map(eref -> classInfo.description) -> isFinalResult)
-              case _ =>
-                throw new IllegalArgumentException(
-                  s"empty result of $rootQuery while calling pluginHackDataAccess.getClassInfoInSurface")
-            }
-
-          case pluginHackDataAccess.getItemKeysInSurface_info =>
-            val isFinalResult = false
-            // we don't collect these data now because it will be large
-            Some(Map.empty -> isFinalResult)
-
-          case pluginHack.start_info => None // ignore all other DAL calls, including getClassInfo or getItemKey
+      else if (NodeInfoBootstrapCompat.matches(
+          pluginHackDataAccess,
+          "getSingleItemDataInSurface_info",
+          info,
+          "getSingleItemDataInSurface")) {
+        val isFinalResult = true
+        val eref = node.args()(3) // index 3 is the eref that used to get the single item data
+        node.resultObject() match {
+          case persistEntity: PersistentEntity =>
+            val entity = persistEntity.className
+            Some(Map(eref -> entity) -> isFinalResult)
+          case null =>
+            Some(Map(eref -> null) -> isFinalResult) // TODO (OPTIMUS-13108): We shouldn't pass
           case _ =>
             throw new IllegalArgumentException(
-              s"invalid traced node $node. The flag optimus.temporalSurface.traceEntity is only used for specific nodes now")
+              s"result of $rootQuery must be a persistEntity when calling pluginHackDataAccess.getSingleItemDataInSurface")
         }
+      } else if (NodeInfoBootstrapCompat.matches(
+          pluginHackDataAccess,
+          "getItemDataInSurface_info",
+          info,
+          "getItemDataInSurface")) {
+        val isFinalResult = true
+        node.resultObject() match {
+          case entityMap: Map[_, _] =>
+            // if the result is empty, then we need to manually check the sending query to get the entity info
+            if (entityMap.isEmpty) {
+              rootQuery match {
+                case classQuery: EntityClassBasedQuery[_] =>
+                  val entity = classQuery.targetClass.getCanonicalName
+                  Some(Map("" -> entity) -> isFinalResult) // return empty ref when the result is empty
+                case _: DataQueryByEntityReference[_] =>
+                  // normally, it should not hit this because getItemDataInSurface should not accept ref query
+                  throw new IllegalArgumentException(s"getItemDataInSurface should not accept ref query: $rootQuery")
+                case _ =>
+                  throw new IllegalArgumentException(
+                    s"root query $rootQuery should be either EntityClassBasedQuery or DataQueryByEntityReference")
+              }
+            } else {
+              val result = entityMap.map { case (ref, e) =>
+                e match {
+                  case persistEntity: PersistentEntity =>
+                    val entity = persistEntity.className
+                    ref -> entity
+                  case null =>
+                    ref -> null // TODO (OPTIMUS-13108): We shouldn't pass
+                  case _ =>
+                    throw new IllegalArgumentException(s"result $e of $rootQuery must be a persistEntity")
+                }
+              }
+              Some(result -> isFinalResult)
+            }
+        }
+      } else if (NodeInfoBootstrapCompat.matches(
+          pluginHackDataAccess,
+          "getClassInfoInSurface_info",
+          info,
+          "getClassInfoInSurface")) {
+        val isFinalResult = false
+        val eref = node.args()(3) // index 3 is the eref
+        // if the reason is needed for logging
+        // val reason = node.args()(4) // index 4 is the reason
+        node.resultObject() match {
+          case classInfo: KnownClassInfo[_] => Some(Map(eref -> classInfo.clazz.getName) -> isFinalResult)
+          case classInfo: UnknownClassInfo  => Some(Map(eref -> classInfo.description) -> isFinalResult)
+          case _ =>
+            throw new IllegalArgumentException(
+              s"empty result of $rootQuery while calling pluginHackDataAccess.getClassInfoInSurface")
+        }
+      } else if (NodeInfoBootstrapCompat.matches(
+          pluginHackDataAccess,
+          "getItemKeysInSurface_info",
+          info,
+          "getItemKeysInSurface")) {
+        val isFinalResult = false
+        // we don't collect these data now because it will be large
+        Some(Map.empty -> isFinalResult)
+      } else if (NodeInfoBootstrapCompat.matches(pluginHack, "start_info", info, "start")) None
+      else
+        throw new IllegalArgumentException(
+          s"invalid traced node $node. The flag optimus.temporalSurface.traceEntity is only used for specific nodes now")
     parseResult match {
       case Some(result) =>
         val ref2Entity = result._1

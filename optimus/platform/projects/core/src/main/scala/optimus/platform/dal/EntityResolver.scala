@@ -12,6 +12,7 @@
 package optimus.platform.dal
 
 import java.time.Instant
+import optimus.core.NodeAPI
 import optimus.dsi.partitioning.Partition
 import optimus.entity._
 import optimus.graph.NodeKey
@@ -42,23 +43,28 @@ trait EntityResolver {
   @nodeSync
   @scenarioIndependent
   def findEntity[S <: Entity](key: Key[S], temporality: TemporalContext): S
-  def findEntity$queued[S <: Entity](key: Key[S], temporality: TemporalContext): NodeFuture[S]
+  def findEntity$queued[S <: Entity](key: Key[S], temporality: TemporalContext): NodeFuture[S] =
+    NodeAPI.queuedNodeOf(findEntity(key, temporality))
   def findEntity$newNode[S <: Entity](
       key: Key[S],
       temporality: TemporalContext)
-      : NodeKey[S] // TODO (OPTIMUS-0000): Remove all xxx$newNode they are meaningless here!
+      : NodeKey[S] = NodeAPI.nodeKeyOf(findEntity(key, temporality)) // TODO (OPTIMUS-0000): Remove all xxx$newNode they are meaningless here!
 
   @nodeSync
   @scenarioIndependent
   def findEntityOption[S <: Entity](key: Key[S], temporality: TemporalContext): Option[S]
-  def findEntityOption$queued[S <: Entity](key: Key[S], temporality: TemporalContext): NodeFuture[Option[S]]
-  def findEntityOption$newNode[S <: Entity](key: Key[S], temporality: TemporalContext): NodeKey[Option[S]]
+  def findEntityOption$queued[S <: Entity](key: Key[S], temporality: TemporalContext): NodeFuture[Option[S]] =
+    NodeAPI.queuedNodeOf(findEntityOption(key, temporality))
+  def findEntityOption$newNode[S <: Entity](key: Key[S], temporality: TemporalContext): NodeKey[Option[S]] =
+    NodeAPI.nodeKeyOf(findEntityOption(key, temporality))
 
   @nodeSync
   @scenarioIndependent
   def findByReference(eRef: EntityReference, temporality: TemporalContext): Entity
-  def findByReference$queued(eRef: EntityReference, temporality: TemporalContext): NodeFuture[Entity]
-  def findByReference$newNode(eRef: EntityReference, temporality: TemporalContext): NodeKey[Entity]
+  def findByReference$queued(eRef: EntityReference, temporality: TemporalContext): NodeFuture[Entity] =
+    NodeAPI.queuedNodeOf(findByReference(eRef, temporality))
+  def findByReference$newNode(eRef: EntityReference, temporality: TemporalContext): NodeKey[Entity] =
+    NodeAPI.nodeKeyOf(findByReference(eRef, temporality))
 
   @nodeSync
   @scenarioIndependent
@@ -71,12 +77,12 @@ trait EntityResolver {
       idx: Key[E],
       temporality: TemporalContext,
       classInfo: Option[Class[E]],
-      entitledOnly: Boolean): NodeFuture[Iterable[E]]
+      entitledOnly: Boolean): NodeFuture[Iterable[E]] = NodeAPI.queuedNodeOf(findByIndex(idx, temporality, classInfo, entitledOnly))
   def findByIndex$newNode[E <: Entity](
       idx: Key[E],
       temporality: TemporalContext,
       classInfo: Option[Class[E]],
-      entitledOnly: Boolean): NodeKey[Iterable[E]]
+      entitledOnly: Boolean): NodeKey[Iterable[E]] = NodeAPI.nodeKeyOf(findByIndex(idx, temporality, classInfo, entitledOnly))
 
   @nodeSync
   @scenarioIndependent
@@ -87,11 +93,13 @@ trait EntityResolver {
   def findByIndexInRange$queued[E <: Entity](
       key: Key[E],
       fromTemporalContext: TemporalContext,
-      toTemporalContext: TemporalContext): NodeFuture[Iterable[VersionHolder[E]]]
+      toTemporalContext: TemporalContext): NodeFuture[Iterable[VersionHolder[E]]] =
+    NodeAPI.queuedNodeOf(findByIndexInRange(key, fromTemporalContext, toTemporalContext))
   def findByIndexInRange$newNode[E <: Entity](
       key: Key[E],
       fromTemporalContext: TemporalContext,
-      toTemporalContext: TemporalContext): NodeKey[Iterable[VersionHolder[E]]]
+      toTemporalContext: TemporalContext): NodeKey[Iterable[VersionHolder[E]]] =
+    NodeAPI.nodeKeyOf(findByIndexInRange(key, fromTemporalContext, toTemporalContext))
 
   @nodeSync
   @scenarioIndependent
@@ -102,11 +110,11 @@ trait EntityResolver {
   def findByIndexWithEref$queued[E <: Entity](
       idx: Key[E],
       erefs: Iterable[EntityReference],
-      temporality: TemporalContext): NodeFuture[Iterable[E]]
+      temporality: TemporalContext): NodeFuture[Iterable[E]] = NodeAPI.queuedNodeOf(findByIndexWithEref(idx, erefs, temporality))
   def findByIndexWithEref$newNode[E <: Entity](
       idx: Key[E],
       erefs: Iterable[EntityReference],
-      temporality: TemporalContext): NodeKey[Iterable[E]]
+      temporality: TemporalContext): NodeKey[Iterable[E]] = NodeAPI.nodeKeyOf(findByIndexWithEref(idx, erefs, temporality))
 
   @nodeSync
   @scenarioIndependent
@@ -117,11 +125,12 @@ trait EntityResolver {
   def enumerateKeysWithRtt$queued[E <: Entity](
       indexInfo: IndexInfo[E, _],
       when: QueryTemporality,
-      rtt: Instant): NodeFuture[Iterable[SortedPropertyValues]]
+      rtt: Instant): NodeFuture[Iterable[SortedPropertyValues]] =
+    NodeAPI.queuedNodeOf(enumerateKeysWithRtt(indexInfo, when, rtt))
   def enumerateKeysWithRtt$newNode[E <: Entity](
       indexInfo: IndexInfo[E, _],
       when: QueryTemporality,
-      rtt: Instant): NodeKey[Iterable[SortedPropertyValues]]
+      rtt: Instant): NodeKey[Iterable[SortedPropertyValues]] = NodeAPI.nodeKeyOf(enumerateKeysWithRtt(indexInfo, when, rtt))
 
   @nodeSync
   @scenarioIndependent
@@ -130,10 +139,12 @@ trait EntityResolver {
       temporality: TemporalContext): Option[PersistentEntity]
   private[optimus] def getPersistentEntityByRef$queued(
       eRef: EntityReference,
-      temporality: TemporalContext): NodeFuture[Option[PersistentEntity]]
+      temporality: TemporalContext): NodeFuture[Option[PersistentEntity]] =
+    NodeAPI.queuedNodeOf(getPersistentEntityByRef(eRef, temporality))
   private[optimus] def getPersistentEntityByRef$newNode(
       eRef: EntityReference,
-      temporality: TemporalContext): NodeKey[Option[PersistentEntity]]
+      temporality: TemporalContext): NodeKey[Option[PersistentEntity]] =
+    NodeAPI.nodeKeyOf(getPersistentEntityByRef(eRef, temporality))
 
   def translateMarkers(markers: java.util.IdentityHashMap[optimus.platform.dal.Marker[_], Tweak]): Seq[Tweak]
 
@@ -163,11 +174,11 @@ trait EntityResolver {
   private[optimus] /*[platform]*/ def enumerateQuery$queued[E <: Entity](
       query: ElementQuery,
       classNames: Seq[String],
-      temporality: TemporalContext): NodeFuture[Iterable[E]]
+      temporality: TemporalContext): NodeFuture[Iterable[E]] = NodeAPI.queuedNodeOf(enumerateQuery(query, classNames, temporality))
   private[optimus] /*[platform]*/ def enumerateQuery$newNode[E <: Entity](
       query: ElementQuery,
       classNames: Seq[String],
-      temporality: TemporalContext): NodeKey[Iterable[E]]
+      temporality: TemporalContext): NodeKey[Iterable[E]] = NodeAPI.nodeKeyOf(enumerateQuery(query, classNames, temporality))
 
   @nodeSync
   @scenarioIndependent
@@ -179,11 +190,13 @@ trait EntityResolver {
   private[optimus] /*[platform]*/ def enumerateReferenceQuery$queued[E <: Entity](
       query: ElementQuery,
       classNames: Seq[String],
-      loadContext: TemporalContext): NodeFuture[Iterable[ReferenceHolder[E]]]
+      loadContext: TemporalContext): NodeFuture[Iterable[ReferenceHolder[E]]] =
+    NodeAPI.queuedNodeOf(enumerateReferenceQuery(query, classNames, loadContext))
   private[optimus] /*[platform]*/ def enumerateReferenceQuery$newNode[E <: Entity](
       query: ElementQuery,
       classNames: Seq[String],
-      loadContext: TemporalContext): NodeKey[Iterable[ReferenceHolder[E]]]
+      loadContext: TemporalContext): NodeKey[Iterable[ReferenceHolder[E]]] =
+    NodeAPI.nodeKeyOf(enumerateReferenceQuery(query, classNames, loadContext))
 
   protected[optimus] /*[platform]*/ def serverInfo: ServerInfo
 
@@ -198,13 +211,14 @@ private[optimus] trait TemporalContextEntityResolver {
   @nodeSync
   @scenarioIndependent
   def loadClassInfo(entityRef: EntityReference): ClassInfo
-  def loadClassInfo$queued(entityRef: EntityReference): NodeFuture[ClassInfo]
+  def loadClassInfo$queued(entityRef: EntityReference): NodeFuture[ClassInfo] = NodeAPI.queuedNodeOf(loadClassInfo(entityRef))
 
   @nodeSync
   @scenarioIndependent
   def getItemKeys(operation: TemporalSurfaceQuery)(sourceTemporality: operation.TemporalityType): Seq[operation.ItemKey]
   def getItemKeys$queued(operation: TemporalSurfaceQuery)(
-      sourceTemporality: operation.TemporalityType): NodeFuture[Seq[operation.ItemKey]]
+      sourceTemporality: operation.TemporalityType): NodeFuture[Seq[operation.ItemKey]] =
+    NodeAPI.queuedNodeOf(getItemKeys(operation)(sourceTemporality))
 
   @nodeSync
   @scenarioIndependent
@@ -213,7 +227,8 @@ private[optimus] trait TemporalContextEntityResolver {
       itemTemporality: operation.TemporalityType): Map[operation.ItemKey, operation.ItemData]
   def getItemData$queued(operation: TemporalSurfaceQuery)(
       sourceTemporality: operation.TemporalityType,
-      itemTemporality: operation.TemporalityType): NodeFuture[Map[operation.ItemKey, operation.ItemData]]
+      itemTemporality: operation.TemporalityType): NodeFuture[Map[operation.ItemKey, operation.ItemData]] =
+    NodeAPI.queuedNodeOf(getItemData(operation)(sourceTemporality, itemTemporality))
 
   @nodeSync
   @scenarioIndependent
@@ -222,7 +237,7 @@ private[optimus] trait TemporalContextEntityResolver {
       key: operation.ItemKey): operation.ItemData
   def getSingleItemData$queued(operation: TemporalSurfaceQuery)(
       temporality: operation.TemporalityType,
-      key: operation.ItemKey): NodeFuture[operation.ItemData]
+      key: operation.ItemKey): NodeFuture[operation.ItemData] = NodeAPI.queuedNodeOf(getSingleItemData(operation)(temporality, key))
 }
 
 trait ElementQuery {

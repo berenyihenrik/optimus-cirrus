@@ -21,6 +21,7 @@ import optimus.buildtool.trace.ObtTrace
 import optimus.buildtool.trace.RemoteAssetCacheTraceType
 import optimus.buildtool.utils.OptimusBuildToolProperties
 import optimus.platform._
+import optimus.platform.util.Log
 
 import scala.concurrent.duration._
 
@@ -80,7 +81,7 @@ object ArtifactStoreBase {
   }
 }
 
-@entity trait ArtifactStoreBase extends ArtifactStore {
+@entity trait ArtifactStoreBase extends ArtifactStore with Log {
 
   protected def cacheType: String
   protected def stat: ObtStats.Cache

@@ -15,6 +15,7 @@ import java.time.Instant
 import optimus.config.RuntimeComponents
 import optimus.dsi.util.OptimusConstantRegistry
 import optimus.entity.EntityInfoRegistry
+import optimus.graph.NodeTaskInfo
 import optimus.graph.PropertyNode
 import optimus.graph.cache.CacheFilter
 import optimus.graph.cache.Caches
@@ -52,14 +53,26 @@ import optimus.platform.temporalSurface.operations.TemporalSurfaceQuery
 import optimus.session.utils.ClientEnvironment
 
 object DALEntityResolver {
-  doEnumerateQueryEntity.setCacheable(false)
-  enumeratePersistentEntity.setCacheable(false)
-  findByExpressionCommand.setCacheable(false)
+  DALEntityResolverNodeInfoBootstrapCompat.setCacheable(this, "doEnumerateQueryEntity", enable = false)
+  DALEntityResolverNodeInfoBootstrapCompat.setCacheable(this, "enumeratePersistentEntity", enable = false)
+  DALEntityResolverNodeInfoBootstrapCompat.setCacheable(this, "findByExpressionCommand", enable = false)
+
+  def apply(dsi: bitemporal.DSI): DALEntityResolver = new DALEntityResolver(dsi)
+}
+
+private object DALEntityResolverNodeInfoBootstrapCompat {
+  def setCacheable(owner: AnyRef, name: String, enable: Boolean): Unit =
+    nodeInfo(owner, name).foreach(_.setCacheable(enable))
+
+  private def nodeInfo(owner: AnyRef, name: String): Option[NodeTaskInfo] =
+    try Option(owner.getClass.getMethod(name).invoke(owner).asInstanceOf[NodeTaskInfo])
+    catch { case _: NoSuchMethodException => None }
 }
 
 @entity
 class DALEntityResolver(override val dsi: bitemporal.DSI) extends ResolverImpl with InitSession with SessionFetcher {
   import EntityResolverReadImpl.mapResult
+  private[this] val log = msjava.slf4jutils.scalalog.getLogger(this)
 
   override private[optimus] def initGlobalSessionEstablishmentTime(time: Instant): Unit = {
     val oldTt = ClientEnvironment.initGlobalSessionEstablishmentTime(this, time)

@@ -46,7 +46,7 @@ class GenericRunnerInstaller(
   }
 
   @async def installOne(mp: MetaBundle): Seq[FileAsset] = {
-    val generator = InstallerGenericRunnerGenerator(mp, install, config)
+    val generator = new InstallerGenericRunnerGenerator(mp, install, config)
     fingerprints.bundleFingerprints(mp).writeIfKeyChanged(FingerprintKey, generator.fingerprint) {
       val target = install.binDir(mp)
       Files.createDirectories(target.path)
@@ -133,7 +133,7 @@ class GenericRunnerInstaller(
 @entity abstract class BaseGenericRunnerGenerator(
     install: InstallPathBuilder,
     config: GenericRunnerConfiguration
-) {
+) extends util.Log {
   // We want to use OAR from the same version of OBT that built the artifacts: we must use compatible versions
   // for runconf compilation.
   @node def genericRunnerAppDir(mp: MetaBundle): Directory = {

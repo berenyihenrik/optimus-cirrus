@@ -15,7 +15,7 @@ import msjava.slf4jutils.scalalog.getLogger
 import optimus.breadcrumbs.Breadcrumbs
 import optimus.breadcrumbs.crumbs.Crumb
 import optimus.breadcrumbs.crumbs.PropertiesCrumb
-import optimus.breadcrumbs.crumbs.{Properties => CrumbProperties}
+import optimus.breadcrumbs.crumbs.Properties
 import optimus.config.RuntimeConfiguration
 import optimus.core.ChainedNodeID
 import optimus.graph.DiagnosticSettings
@@ -23,7 +23,7 @@ import optimus.platform.EvaluationContext
 import optimus.platform.platform.config.StaticConfig
 
 import java.util.Date
-import java.util.Properties
+import java.util.{Properties => JProperties}
 import javax.mail._
 import javax.mail.internet._
 import scala.util.control.NonFatal
@@ -119,7 +119,7 @@ class EmailSender private (
       from: String,
       replyTo: Option[Set[String]],
       cc: Option[Set[String]]): Message = {
-    val props: Properties = new Properties()
+    val props: JProperties = new JProperties()
     props.put("mail.smtp.host", smtp.host)
     props.put("mail.smtp.port", smtp.port.toString)
     if (smtp.enableStartTls) {
@@ -156,13 +156,13 @@ object EmailSenderHelper {
       api: String,
       sender: String,
       recipients: Set[String],
-      additionalProperties: Seq[CrumbProperties.Elem[_]] = Seq.empty
+      additionalProperties: Seq[Properties.Elem[_]] = Seq.empty
   ): Unit = {
     if (Breadcrumbs.isInfoEnabled) {
-      val mainProperties: Seq[CrumbProperties.Elem[_]] = Seq(
-        CrumbProperties.Elem(CrumbProperties.senderAPI, api),
-        CrumbProperties.Elem(CrumbProperties.sender, sender),
-        CrumbProperties.Elem(CrumbProperties.recipientDomains, recipients.map { _.split("@").last }.toSeq)
+      val mainProperties: Seq[Properties.Elem[_]] = Seq(
+        Properties.Elem(Properties.senderAPI, api),
+        Properties.Elem(Properties.sender, sender),
+        Properties.Elem(Properties.recipientDomains, recipients.map { _.split("@").last }.toSeq)
       )
 
       Breadcrumbs.info(

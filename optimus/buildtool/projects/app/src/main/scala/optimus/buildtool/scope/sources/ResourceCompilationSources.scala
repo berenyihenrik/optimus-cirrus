@@ -64,11 +64,9 @@ import scala.collection.immutable.SortedMap
 }
 
 object ResourceCompilationSources {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // since hashedSources holds the file content and the hash, it's important that it's frozen for the duration of a
   // compilation (so that we're sure what we hashed is what we compiled)
-  hashedSources.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }
 
 @entity class ResourceCompilationSourcesImpl(

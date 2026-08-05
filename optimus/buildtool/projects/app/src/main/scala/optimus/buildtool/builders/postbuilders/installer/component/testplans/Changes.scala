@@ -15,8 +15,9 @@ import optimus.buildtool.config.ScopeConfigurationSource
 import optimus.buildtool.config.ScopeId
 import optimus.buildtool.runconf.RunConf
 import optimus.platform._
+import optimus.platform.util.Log
 
-@entity trait Changes {
+@entity trait Changes extends Log {
 
   def scopes: Option[Set[ScopeId]]
 

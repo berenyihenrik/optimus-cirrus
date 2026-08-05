@@ -105,7 +105,7 @@ import scala.util.Try
 
   @entity object MsIvyArtifactSource extends ArtifactSource with AsyncArtifactSource with AfsArtifactSource {
 
-    private val finder = FileFinder(fileSystem)
+    private val finder = new FileFinder(fileSystem)
     override def artifacts(
         dependency: Dependency,
         project: Project,

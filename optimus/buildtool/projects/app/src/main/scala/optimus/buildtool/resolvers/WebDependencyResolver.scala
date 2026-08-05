@@ -170,7 +170,7 @@ object YamlResolver {
               .asInstanceOf[java.util.LinkedHashMap[String, String]]
               .asScala
 
-        loadedDepsMap.toMap.apar.map { case (name, version) =>
+        loadedDepsMap.toMap.toIndexedSeq.apar.map { case (name, version) =>
           toDependencyDefinition(name, version, isTransitive = false)
         }.toSet
       case None =>
@@ -219,6 +219,7 @@ object YamlResolver {
           .asInstanceOf[java.util.LinkedHashMap[String, String]]
           .asScala
           .toMap
+          .toIndexedSeq
           .apar
           .map { case (name, value) =>
             if (value.startsWith("/")) // lock file 6.0 format, for example nickName: /name@7.0.0
@@ -262,7 +263,7 @@ object YamlResolver {
       case None => Map.empty
     }
     val packageDependencies: Set[PackageDependencyInfo] =
-      packages.apar.map { case (dep, definitions) =>
+      packages.toIndexedSeq.apar.map { case (dep, definitions) =>
         getPackageDependency(dep, definitions, lockFileVersion)
       }.toSet
     getWebDependencies(directDependencies, packageDependencies)
@@ -277,7 +278,7 @@ object JsonResolver {
   @node private def jsonInfoToPackageDependencies(
       jsonDeps: Map[(String, String, String), JsValue],
       nameVersionMap: Map[(String, String), String]): Set[PackageDependencyInfo] =
-    jsonDeps.apar.map { case ((meta, project, version), properties) =>
+    jsonDeps.toIndexedSeq.apar.map { case ((meta, project, version), properties) =>
       val propertiesMap = properties.asJsObject.fields
       val release = version.replaceAll("\"", "")
       val subDependencies: Set[PackageDependencyInfo] = propertiesMap.get(DependenciesKey) match {
@@ -316,10 +317,10 @@ object JsonResolver {
         .filter { case (nameStr, version) => !LocalFileKeys.exists(version.toString.contains(_)) }
         .keySet
         .map(getMetaProject)
-    val nameVersionMap: Map[(String, String), String] = packages.apar.map {
+    val nameVersionMap: Map[(String, String), String] = packages.iterator.map {
       case ((meta, project, release), properties) =>
         (meta, project) -> release
-    }
+    }.toMap
     // for release build we should only consider non-dev deps
     val nonDevDependencies: Map[(String, String, String), JsValue] = packages.filter { case (nameStr, properties) =>
       !properties.asJsObject.fields.getOrElse(DevDepKey, "false").toString.toBoolean
@@ -345,8 +346,8 @@ object JsonResolver {
         webInfoBeforeBuild.getOrElse(id, throw new IllegalArgumentException(emptyResultError(id.toString)))
       }.toSet
       val result = foundWebInfo.apar.map { webInfo =>
-        val loadedYamlDeps = webInfo.yamlFiles.apar.flatMap { case (asset, content) => loadYaml(content) }
-        val loadedJsonDeps = if (loadedYamlDeps.isEmpty) webInfo.jsonFiles.apar.flatMap { case (asset, content) =>
+        val loadedYamlDeps = webInfo.yamlFiles.toIndexedSeq.apar.flatMap { case (asset, content) => loadYaml(content) }
+        val loadedJsonDeps = if (loadedYamlDeps.isEmpty) webInfo.jsonFiles.toIndexedSeq.apar.flatMap { case (asset, content) =>
           loadJson(content)
         }
         else Set.empty

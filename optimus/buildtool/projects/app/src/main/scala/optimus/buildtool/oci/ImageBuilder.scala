@@ -232,7 +232,7 @@ abstract class AbstractImageBuilder extends PostBuilder with BaseInstaller with 
   private val fingerprintsCache = new DisabledBundleFingerprintsCache(stagingPathBuilder)
 
   private val manifestResolver =
-    ManifestResolver(scopeConfigSource, versionConfig, AlwaysBundledDependencyInstallPathResolver(pathBuilder), gitLog)
+    new ManifestResolver(scopeConfigSource, versionConfig, AlwaysBundledDependencyInstallPathResolver(pathBuilder), gitLog)
   private val applicationScriptsInstaller = new DockerApplicationScriptsInstaller
   private val cppInstaller = new CppInstaller(stagingPathBuilder, fingerprintsCache)
   private val imageCopyFileInstaller = new CopyFilesInstaller(

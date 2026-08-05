@@ -64,6 +64,7 @@ import optimus.buildtool.utils.Utils
 import optimus.buildtool.utils.process.ExternalProcessBuilder
 import optimus.buildtool.utils.process.ProcessExitException
 import optimus.platform._
+import optimus.platform.util.Log
 
 import scala.jdk.CollectionConverters._
 import scala.collection.mutable
@@ -284,7 +285,7 @@ object AsyncJmhCompiler {
 }
 
 object AsyncJmhCompilerImpl {
-  output.setCustomCache(NodeCaching.reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   private final case class SourceGenerationResult(
       sources: Map[RelativePath, String],
@@ -304,7 +305,7 @@ object AsyncJmhCompilerImpl {
  * A wrapper around the Java compiler which supports reading from virtual (in memory) source files and writing directly
  * to .jar files using NIO virtual filesystem.
  */
-@entity private[buildtool] object VirtualizedJavaCompiler {
+@entity private[buildtool] object VirtualizedJavaCompiler extends Log {
   final case class Inputs(
       sourceFiles: Map[SourceUnitId, HashedContent],
       outputPath: JarAsset,
@@ -507,6 +508,5 @@ object AsyncJmhCompilerImpl {
   // cache (while they are still running at least) because that can result in recompilations of the same scope
   // due to a (potentially large) race between checking if the output artifacts are on disk and actually writing
   // them there after compilation completes.
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-  compilerOutput_info.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

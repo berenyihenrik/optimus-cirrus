@@ -40,6 +40,7 @@ import optimus.buildtool.utils.PathUtils.isDisted
 import optimus.buildtool.utils.Utils.atomicallyWriteIfMissing
 import optimus.buildtool.utils.Utils.localize
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.stratosphere.artifactory.Credential
 
 import java.io.InputStream
@@ -53,7 +54,7 @@ import java.util.concurrent.TimeUnit
     val credentials: Seq[Credential] = Nil,
     assetStore: RemoteAssetStore = NoOpRemoteAssetStore,
     depCopyFileSystemAsset: Boolean = false
-) {
+) extends Log {
 
   @node def atomicallyDepCopyArtifactsIfMissing(artifact: Artifact): Artifact = artifact match {
     case c: ExternalClassFileArtifact => atomicallyDepCopyExternalClassFileArtifactsIfMissing(c)
@@ -227,7 +228,7 @@ import java.util.concurrent.TimeUnit
   } else dir
 }
 
-@entity object DependencyCopier {
+@entity object DependencyCopier extends Log {
   // extracted as a separate node so that we cache the side-effect of uploading and avoid re-uploading redundantly
   // from the same process even when in forceWrite mode
   @node def putFileIntoRemoteCache(assetStore: RemoteAssetStore, url: URL, localFile: FileAsset): Unit = {
@@ -236,5 +237,5 @@ import java.util.concurrent.TimeUnit
       s"Uploaded http file to remote cache: $url, ${getLocalChecksumStr(localFile.path, getSha256(localFile.path))}")
   }
 
-  putFileIntoRemoteCache_info.setCustomCache(NodeCaching.uploadCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

@@ -110,7 +110,7 @@ class Installer(
 
   private val components = {
     val manifestResolver: ManifestResolver =
-      ManifestResolver(scopeConfigSource, versionConfig, dependencyInstallPathResolver, gitLog)
+      new ManifestResolver(scopeConfigSource, versionConfig, dependencyInstallPathResolver, gitLog)
     val classJarInstaller = new ClassJarInstaller(this, manifestResolver, sparseOnly)
     if (sparseOnly)
       Seq(
@@ -163,7 +163,7 @@ class Installer(
     if (generatePoms) Seq.empty
     else {
       val bundleJarInstaller = if (bundleClassJars) {
-        val manifestResolver = ManifestResolver(scopeConfigSource, versionConfig, dependencyInstallPathResolver, gitLog)
+        val manifestResolver = new ManifestResolver(scopeConfigSource, versionConfig, dependencyInstallPathResolver, gitLog)
         Some(new BundleJarInstaller(this, manifestResolver))
       } else None
       Seq(

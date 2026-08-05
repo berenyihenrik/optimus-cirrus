@@ -167,10 +167,9 @@ import java.util.jar
 }
 
 object ManifestGenerator {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // This is the node in which manifest generation happens. It's important that we don't lose these from
   // cache (while they are still running at least) because that can result in regeneration of the same scope
   // due to a race between checking if the output artifacts are on disk and actually writing them there after
   // generation completes.
-  manifest.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

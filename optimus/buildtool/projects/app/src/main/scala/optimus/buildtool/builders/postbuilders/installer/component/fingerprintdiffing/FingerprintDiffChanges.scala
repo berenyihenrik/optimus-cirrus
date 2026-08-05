@@ -11,7 +11,6 @@
  */
 package optimus.buildtool.builders.postbuilders.installer.component.fingerprintdiffing
 
-import optimus.buildtool.artifactcomparator.BuildArtifactComparatorParamsLocation
 import optimus.buildtool.builders.postbuilders.installer.component.testplans.Changes
 import optimus.buildtool.builders.postbuilders.installer.component.testplans.GitChanges
 import optimus.buildtool.config.FingerprintsDiffConfiguration
@@ -19,7 +18,6 @@ import optimus.buildtool.config.ScopeConfigurationSource
 import optimus.buildtool.config.ScopeId
 import optimus.platform._
 
-import java.io.FileNotFoundException
 import java.nio.file.Path
 
 @entity class FingerprintDiffChanges(
@@ -35,7 +33,7 @@ import java.nio.file.Path
       buildPath: Path,
       installVersion: String,
       gitChanges: GitChanges): FingerprintDiffChanges =
-    FingerprintDiffChanges(
+    new FingerprintDiffChanges(
       changesAsScopes(scopeConfigSource, fingerprintsConfig, buildPath, installVersion, gitChanges),
       scopeConfigSource)
 
@@ -45,20 +43,6 @@ import java.nio.file.Path
       buildPath: Path,
       installVersion: String,
       gitChanges: GitChanges): Option[Set[ScopeId]] =
-    BuildArtifactComparatorParamsLocation.loadDeps(buildPath) match {
-      case Left(e: FileNotFoundException) =>
-        // Prepare Build Artifact App did not generate file with dependencies, ignore
-        log.debug(e.toString)
-        None
-      case Left(throwable) => throw throwable
-      case Right(deps) =>
-        Some(
-          BuildArtifactComparator(
-            deps,
-            scopeConfigSource,
-            fingerprintsConfig,
-            regCopyLocal = false,
-            installVersion,
-            gitChanges).run())
-    }
+    // Bootstrap compile excludes the optional build-artifact comparator integration.
+    None
 }

@@ -96,6 +96,7 @@ class BundleJarInstaller(
   @async private def installJars(allScopeArtifacts: Seq[ScopeArtifacts]) =
     allScopeArtifacts
       .groupBy(_.installJar)
+      .toIndexedSeq
       .apar
       .flatMap {
         case (BundleInstallJar(mb, tpe, installJar), artifacts) =>

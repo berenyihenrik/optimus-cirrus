@@ -81,6 +81,7 @@ import optimus.buildtool.utils.Utils.distinctLast
 import optimus.core.needsPluginAlwaysAutoAsyncArgs
 import optimus.platform._
 import optimus.platform.annotations.alwaysAutoAsyncArgs
+import optimus.platform.util.Log
 
 import scala.collection.compat._
 import scala.collection.immutable.IndexedSeq
@@ -172,7 +173,8 @@ trait CompilationNode extends ScopedCompilation {
     manifestGenerator: ManifestGenerator,
     strictEmptySources: Boolean,
     configurationValidationMessages: ConfigurationMessagesScopedCompilation
-) extends CompilationNode {
+) extends CompilationNode
+    with Log {
 
   override def id: ScopeId = scope.id
   override def config: ScopeConfiguration = scope.config
@@ -412,8 +414,6 @@ trait CompilationNode extends ScopedCompilation {
 }
 
 private[buildtool] object ScopedCompilationImpl {
-  import optimus.buildtool.cache.NodeCaching.optimizerCache
-
   @node def apply(
       scope: CompilationScope,
       scopeConfigSource: ScopeConfigurationSource,
@@ -436,63 +436,63 @@ private[buildtool] object ScopedCompilationImpl {
       cppFallback: Boolean,
       strictEmptySources: Boolean
   ): ScopedCompilationImpl = {
-    val generation = SourceGeneration(scope, sourceGenerators)
+    val generation = new SourceGeneration(scope, sourceGenerators)
 
-    val sources = SourceCompilationSources(scope, generation)
-    val javaAndScalaSources = JavaAndScalaCompilationSources(scope, sources)
-    val scalacInputs = ScalaCompilationInputs(scope, javaAndScalaSources, analysisLocator, incrementalMode)
-    val signatures = SignatureScopedCompilation(scope, scalac, scalacInputs)
-    val scala = ScalaScopedCompilation(scope, scalac, scalacInputs)
+    val sources = new SourceCompilationSources(scope, generation)
+    val javaAndScalaSources = new JavaAndScalaCompilationSources(scope, sources)
+    val scalacInputs = new ScalaCompilationInputs(scope, javaAndScalaSources, analysisLocator, incrementalMode)
+    val signatures = new SignatureScopedCompilation(scope, scalac, scalacInputs)
+    val scala = new ScalaScopedCompilation(scope, scalac, scalacInputs)
     val java =
-      JavaScopedCompilation(scope, javaAndScalaSources, javac, analysisLocator, incrementalMode, signatures, scala)
-    val jmh = JmhScopedCompilation(scope, javaAndScalaSources, jmhc, scala, java)
+      new JavaScopedCompilation(scope, javaAndScalaSources, javac, analysisLocator, incrementalMode, signatures, scala)
+    val jmh = new JmhScopedCompilation(scope, javaAndScalaSources, jmhc, scala, java)
 
-    val cppSources = scope.config.cppConfigs.map(cfg => CppCompilationSources(cfg.osVersion, scope, cppFallback))
-    val cpp = CppScopedCompilation(scope, cppSources, cppc, cppFallback)
+    val cppSources = scope.config.cppConfigs.map(cfg => new CppCompilationSources(cfg.osVersion, scope, cppFallback))
+    val cpp = new CppScopedCompilation(scope, cppSources, cppc, cppFallback)
 
-    val pythonSources = PythonCompilationSources(scope)
-    val python = PythonScopedCompilation(scope, pythonSources, pythonc)
+    val pythonSources = new PythonCompilationSources(scope)
+    val python = new PythonScopedCompilation(scope, pythonSources, pythonc)
 
-    val webSources = WebCompilationSources(scope)
-    val web = WebResourcePackaging(scope, webSources, webc)
+    val webSources = new WebCompilationSources(scope)
+    val web = new WebResourcePackaging(scope, webSources, webc)
 
-    val electronSources = ElectronCompilationSources(scope)
-    val electron = ElectronScopedCompilation(scope, electronSources, electronc)
+    val electronSources = new ElectronCompilationSources(scope)
+    val electron = new ElectronScopedCompilation(scope, electronSources, electronc)
 
-    val sourcePackaging = SourcePackaging(scope, sources, scopeConfigSource, jarPackager)
+    val sourcePackaging = new SourcePackaging(scope, sources, scopeConfigSource, jarPackager)
 
-    val resourceSources = ResourceCompilationSourcesImpl(scope, generation)
-    val resources = ResourcePackaging(scope, resourceSources, jarPackager)
+    val resourceSources = new ResourceCompilationSourcesImpl(scope, generation)
+    val resources = new ResourcePackaging(scope, resourceSources, jarPackager)
 
-    val archiveSources = ArchivePackageSources(scope)
-    val archivePackaging = ArchivePackaging(scope, archiveSources, jarPackager)
+    val archiveSources = new ArchivePackageSources(scope)
+    val archivePackaging = new ArchivePackaging(scope, archiveSources, jarPackager)
 
     val globalRules = scopeConfigSource.globalRules
-    val regexSources = RegexMessagesCompilationSources(scope, sources, resourceSources, globalRules)
-    val regexMessages = RegexMessagesScopedCompilation(scope, regexSources, globalRules)
+    val regexSources = new RegexMessagesCompilationSources(scope, sources, resourceSources, globalRules)
+    val regexMessages = new RegexMessagesScopedCompilation(scope, regexSources, globalRules)
 
     val forbiddenDependencies = scope.config.dependencies.forbiddenDependencies
     val allDependencies = scope.upstream.allCompileDependencies :+ scope.upstream.runtimeDependencies
 
-    val configurationMessages = ConfigurationMessagesScopedCompilation(scope, forbiddenDependencies, allDependencies)
+    val configurationMessages = new ConfigurationMessagesScopedCompilation(scope, forbiddenDependencies, allDependencies)
 
-    val pathing = PathingScopedCompilation(scope, manifestGenerator, scala, java, resources, jmh)
+    val pathing = new PathingScopedCompilation(scope, manifestGenerator, scala, java, resources, jmh)
 
-    val runconfSources = RunconfCompilationSources(
+    val runconfSources = new RunconfCompilationSources(
       runconfc.obtWorkspaceProperties,
       runconfc.runConfSubstitutionsValidator,
       scope,
       installVersion,
       cppFallback
     )
-    val runconf = RunconfAppScopedCompilation(scope, runconfSources, runconfc)
+    val runconf = new RunconfAppScopedCompilation(scope, runconfSources, runconfc)
 
-    val genericSources = GenericFilesCompilationSources(scope)
-    val genericFiles = GenericFilesScopedCompilation(scope, genericSources, genericFilesPackager)
+    val genericSources = new GenericFilesCompilationSources(scope)
+    val genericFiles = new GenericFilesScopedCompilation(scope, genericSources, genericFilesPackager)
 
-    val processing = ScopeProcessing(scope, javaAndScalaSources, processors)
+    val processing = new ScopeProcessing(scope, javaAndScalaSources, processors)
 
-    ScopedCompilationImpl(
+    new ScopedCompilationImpl(
       scope,
       sources,
       javaAndScalaSources,
@@ -520,9 +520,5 @@ private[buildtool] object ScopedCompilationImpl {
 
   // These are the nodes through which artifacts for a scope are generated. We'd like to keep these for longer
   // than other nodes to minimize unnecessary computation.
-  signaturesForDownstreamCompilers.setCustomCache(optimizerCache)
-  classesForDownstreamCompilers.setCustomCache(optimizerCache)
-  cppForDownstreamCompilers.setCustomCache(optimizerCache)
-  artifactsForDownstreamRuntimes.setCustomCache(optimizerCache)
-  allArtifacts.setCustomCache(optimizerCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hooks.
 }

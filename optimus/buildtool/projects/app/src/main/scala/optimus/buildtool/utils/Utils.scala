@@ -37,7 +37,6 @@ import optimus.platform._
 import optimus.scalacompat.collection._
 import optimus.stratosphere.bootstrap.WorkspaceRoot
 import optimus.utils.ErrorIgnoringFileVisitor
-import optimus.workflow.utils.BuildCommonUtils
 import xsbti.VirtualFile
 
 import java.io._
@@ -67,6 +66,7 @@ import scala.util.control.NonFatal
 
   val LogSeparator = "====="
 
+  private val log: Logger = getLogger(this.getClass)
   val SuccessLog: Logger = getLogger(s"${getClass.getName}.success")
   val WarningLog: Logger = getLogger(s"${getClass.getName}.warning")
   val FailureLog: Logger = getLogger(s"${getClass.getName}.failure")
@@ -352,9 +352,13 @@ import scala.util.control.NonFatal
     }
   }
 
-  def writeStringsToFile(p: Path, strs: Iterable[String]): Unit = BuildCommonUtils.writeStringsToFile(p, strs)
+  def writeStringsToFile(p: Path, strs: Iterable[String]): Unit = {
+    val parent = p.getParent
+    if (parent != null) Files.createDirectories(parent)
+    Files.write(p, strs.asJava, UTF_8)
+  }
 
-  def readStringsFromFile(p: Path): Seq[String] = BuildCommonUtils.readStringsFromFile(p)
+  def readStringsFromFile(p: Path): Seq[String] = Files.readAllLines(p, UTF_8).asScala.to(Seq)
 
   /**
    * Like Seq#distinct except that it preserves only the last occurrence of each entry rather than only the first.

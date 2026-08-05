@@ -23,11 +23,12 @@ import optimus.buildtool.trace.GenerateSource
 import optimus.buildtool.trace.ObtTrace
 import optimus.buildtool.utils.Utils
 import optimus.platform._
+import optimus.platform.util.Log
 
 @entity class SourceGeneration(
     scope: CompilationScope,
     sourceGenerators: Map[GeneratorType, SourceGenerator]
-) {
+) extends Log {
 
   @node def generatedSources: Seq[Artifact] = {
     scope.config.generatorConfig.apar.flatMap { case (generatorType, cfg) =>
@@ -74,7 +75,7 @@ import optimus.platform._
                     .outputPathFor(scope.id, fingerprintHash, gen.artifactType, discriminator)
                     .asJar
                 log.info(s"[${scope.id}] Starting $generatorId source generation")
-                val artifactWriter = ArtifactWriter(scope.id, generatorType, cfg.name, outputJar)
+                val artifactWriter = new ArtifactWriter(scope.id, generatorType, cfg.name, outputJar)
                 val artifacts = gen.generateSource(scope.id, inputs, artifactWriter)
                 if (!artifacts.exists(_.hasErrors)) log.info(s"[${scope.id}] Completing $generatorId source generation")
                 else Utils.FailureLog.error(s"[${scope.id}] Completing $generatorId source generation with errors")

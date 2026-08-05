@@ -23,13 +23,14 @@ import optimus.buildtool.generators.sandboxed.SandboxedFiles
 import optimus.buildtool.generators.sandboxed.SandboxedInputs
 import optimus.buildtool.scope.CompilationScope
 import optimus.platform._
+import optimus.platform.util.Log
 
 import scala.collection.immutable.IndexedSeq
 
 /**
  * A generator to create source files (typically scala or java sources) based on input templates and configuration.
  */
-@entity trait SourceGenerator {
+@entity trait SourceGenerator extends Log {
   val artifactType: GeneratedSourceArtifactType = ArtifactType.GeneratedSource
   protected def generatorType: String
   def tpe: GeneratorType = GeneratorType(generatorType)
@@ -107,12 +108,10 @@ object SourceGenerator {
     def generatorId: String = files.generatorId
   }
 
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // since _inputs holds the template files and the hash, it's important that it's frozen for the duration of
   // a compilation (so that we're sure what we hashed is what we used for generation)
-  cachedInputs.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   // we want to guard against generating sources more than once
-  generateSource.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

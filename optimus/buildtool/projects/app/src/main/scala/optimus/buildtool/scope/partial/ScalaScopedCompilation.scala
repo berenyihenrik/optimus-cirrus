@@ -120,9 +120,7 @@ import scala.collection.immutable.{IndexedSeq, Seq}
 }
 
 object ScalaScopedCompilation {
-  import optimus.buildtool.cache.NodeCaching.optimizerCache
-
   // every call to scalaFinalAnalysis updates the locators (potentially remotely as well as locally), so avoid
   // calling this repeatedly where possible
-  analysis.setCustomCache(optimizerCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

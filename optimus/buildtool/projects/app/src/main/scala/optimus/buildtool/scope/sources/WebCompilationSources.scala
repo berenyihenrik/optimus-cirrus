@@ -47,11 +47,9 @@ import java.nio.file.Paths
 }
 
 object WebCompilationSources {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // since hashedSources holds the source files and the hash, it's important that
   // it's frozen for the duration of a compilation (so that we're sure what we hashed is what we compiled)
-  hashedSources.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   private[buildtool] val NodeModules = "node_modules"
   private[buildtool] val excludedDirs: Seq[String] =

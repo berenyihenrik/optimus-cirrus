@@ -205,7 +205,7 @@ import scala.jdk.CollectionConverters._
             (ArtifactType.RegexMessages, RegexCodeFlagging) -> RegexScanner.scan(ScopeId.RootScopeId, scannerInputs)
           )
 
-          ObtConfig(
+          new ObtConfig(
             workspaceSrcRoot = workspaceSrcRoot,
             directoryFactory = directoryFactory,
             properties = Some(ws.config),

@@ -84,7 +84,7 @@ class PrcAsyncOperationListener(
         resultsWithIndices.foreach { case (resultProto, index) =>
           val userOpts = prcKeyUserOptsByCmdIndex
             .getOrElse(index, throw new IllegalArgumentException(s"No userOpts available at index $index"))
-          redirectionCache.update(userOpts, resultProto)
+          redirectionCache.update(userOpts, resultProto.asInstanceOf[optimus.platform.dsi.bitemporal.proto.Dsi.ResultProto])
         }
       }
 

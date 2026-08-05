@@ -10,10 +10,9 @@
  * limitations under the License.
  */
 package optimus.platform.util
-import optimus.core.needsPluginAlwaysAutoAsyncArgs
 import optimus.core.needsPluginWithLocationTag
+import optimus.graph.NodeTaskInfo
 import optimus.platform._
-import optimus.platform.annotations.alwaysAutoAsyncArgs
 import optimus.platform.annotations.withLocationTag
 import optimus.platform.util.scenariomap.AsyncIndex
 import optimus.platform.util.scenariomap.Builder
@@ -46,8 +45,24 @@ object ScenarioMap {
   def index$NF[K, K1](f: K => K1 @node): Index[K, K1] = AsyncIndex(f)
 
   // Only "materialize" does actual work outside of tweak resolution.
-  ScenarioMap.get.setCacheable(false)
-  ScenarioMap.keySet.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(this, "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(this, "keySet", enable = false)
+}
+
+private[util] object ScenarioMapNodeInfoBootstrapCompat {
+  def setCacheable(owner: AnyRef, name: String, enable: Boolean): Unit =
+    nodeInfo(owner, name).foreach(_.setCacheable(enable))
+
+  def setCacheable(ownerClassName: String, name: String, enable: Boolean): Unit =
+    ownerObject(ownerClassName).foreach(setCacheable(_, name, enable))
+
+  private def ownerObject(ownerClassName: String): Option[AnyRef] =
+    try Option(Class.forName(ownerClassName).getField("MODULE$").get(null).asInstanceOf[AnyRef])
+    catch { case _: ClassNotFoundException | _: NoSuchFieldException => None }
+
+  private def nodeInfo(owner: AnyRef, name: String): Option[NodeTaskInfo] =
+    try Option(owner.getClass.getMethod(name).invoke(owner).asInstanceOf[NodeTaskInfo])
+    catch { case _: NoSuchMethodException => None }
 }
 
 /**
@@ -163,17 +178,13 @@ object ScenarioMap {
   /**
    * Create a view that lazily maps values to a new type.
    */
-  @alwaysAutoAsyncArgs
-  def mapValues[V1](f: V => V1): ScenarioMapView[K, V1] = needsPluginAlwaysAutoAsyncArgs
-  def mapValues[V1](f: V => V1 @node): ScenarioMapView[K, V1] = Views.MapValues(this, f)
+  def mapValues[V1](f: V => V1): ScenarioMapView[K, V1] = new Views.MapValues(this, f)
 
   /**
    * Create a view that has filtered keys. The view `.get()` will only be invalidated when a specific key changes and
    * that key isn't filtered.
    */
-  @alwaysAutoAsyncArgs
-  def filterKeys(f: K => Boolean): ScenarioMapView[K, V] = needsPluginAlwaysAutoAsyncArgs
-  def filterKeys(f: K => Boolean @node): ScenarioMapView[K, V] = Views.FilterKeys(this, f)
+  def filterKeys(f: K => Boolean): ScenarioMapView[K, V] = new Views.FilterKeys(this, f)
 
   /**
    * Create a view that aggregates keys differently.
@@ -183,9 +194,7 @@ object ScenarioMap {
    *
    * Indices provided a similar mechanism with fewer invalidations, at the cost of more expensive updates.
    */
-  @alwaysAutoAsyncArgs
-  def groupBy[K1](f: K => K1): ScenarioMapView[K1, Set[V]] = needsPluginAlwaysAutoAsyncArgs
-  def groupBy[K1](f: K => K1 @node): ScenarioMapView[K1, Set[V]] = Views.GroupBy(this, f)
+  def groupBy[K1](f: K => K1): ScenarioMapView[K1, Set[V]] = new Views.GroupBy(this, f)
 }
 
 /**
@@ -324,16 +333,16 @@ object Views {
     @node override def get(k: K): Option[V] = parent.get(k).map(mapping.apply)
     @node override def keySet: Set[K] = parent.keySet
   }
-  MapValues.get.setCacheable(false)
-  MapValues.keySet.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$MapValues$", "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$MapValues$", "keySet", enable = false)
 
   @entity class FilterKeys[K, V](val parent: ScenarioMapView[K, V], filter: K => Boolean @node)
       extends ScenarioMapView[K, V] {
     @node override def get(k: K): Option[V] = if (filter(k)) parent.get(k) else None
     @node override def keySet: Set[K] = parent.keySet.aseq.filter(filter(_))
   }
-  FilterKeys.get.setCacheable(false)
-  FilterKeys.keySet.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$FilterKeys$", "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$FilterKeys$", "keySet", enable = false)
 
   @entity class GroupBy[K1, K, V](val parent: ScenarioMapView[K1, V], groupBy: K1 => K @node)
       extends ScenarioMapView[K, Set[V]] {
@@ -348,8 +357,8 @@ object Views {
       out.result()
     }
   }
-  GroupBy.get.setCacheable(false)
-  GroupBy.keySet.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$GroupBy$", "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable("optimus.platform.util.Views$GroupBy$", "keySet", enable = false)
 }
 
 object ScenarioMapImpl {

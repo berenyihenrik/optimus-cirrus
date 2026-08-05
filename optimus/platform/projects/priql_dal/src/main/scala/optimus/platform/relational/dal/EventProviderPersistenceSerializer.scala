@@ -21,6 +21,7 @@ import optimus.platform.relational.persistence.protocol.RelExpr.RelationElement.
 }
 import optimus.platform.relational.persistence.protocol.{RelExpr, _}
 import optimus.platform.relational.tree.{ProviderRelation, TypeInfo}
+import optimus.scala212.DefaultSeq._
 
 import scala.jdk.CollectionConverters._
 

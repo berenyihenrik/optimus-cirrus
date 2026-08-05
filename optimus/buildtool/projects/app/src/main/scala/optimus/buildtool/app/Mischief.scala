@@ -179,10 +179,10 @@ object MischiefOptions {
       val mischief = loader.loadMischief()
       val freezer = loader.loadFreezer()
       MischiefLoader.logYesMischief(freezer, mischief)
-      MischiefOptions(loader, true, mischief, freezer)
+      new MischiefOptions(loader, true, mischief, freezer)
     } else {
       MischiefLoader.logNoMischief(hasFile)
-      MischiefOptions(loader, false, MischiefStructure.Empty, FreezerStructure.NoFreezerGroup)
+      new MischiefOptions(loader, false, MischiefStructure.Empty, FreezerStructure.NoFreezerGroup)
     }
   }
 }

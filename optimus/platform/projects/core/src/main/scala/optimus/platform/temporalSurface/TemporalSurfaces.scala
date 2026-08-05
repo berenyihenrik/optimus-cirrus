@@ -14,6 +14,7 @@ package optimus.platform.temporalSurface
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 import msjava.slf4jutils.scalalog.Logger
+import optimus.core.NodeAPI
 import optimus.dsi.partitioning.Partition
 import optimus.graph.NodeFuture
 import optimus.platform.TemporalContext
@@ -115,7 +116,8 @@ trait TemporalSurface extends Serializable {
       operation: TemporalSurfaceQuery,
       temporalContextChain: List[TemporalContext],
       firstOnly: Boolean,
-      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[(MatchSourceQuery, List[EntityTemporalInformation])]
+      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[(MatchSourceQuery, List[EntityTemporalInformation])] =
+    NodeAPI.queuedNodeOf(findPossiblyMatchingLeavesImpl(operation, temporalContextChain, firstOnly, tsProf))
 
   /**
    * Queries the temporal surface and returns a QueryData containing the temporality results for the query.
@@ -149,7 +151,8 @@ trait TemporalSurface extends Serializable {
       operation: EntityQueryData,
       temporalContextChain: List[TemporalContext],
       considerDelegation: Boolean,
-      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[EntityQueryData]
+      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[EntityQueryData] =
+    NodeAPI.queuedNodeOf(queryTemporalSurface(callingScope, operation, temporalContextChain, considerDelegation, tsProf))
 
   override final def toString: String = oneLineSummary
 

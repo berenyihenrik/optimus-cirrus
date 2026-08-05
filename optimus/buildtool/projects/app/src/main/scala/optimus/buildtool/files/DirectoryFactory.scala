@@ -19,6 +19,7 @@ import optimus.buildtool.trace.ObtStats
 import optimus.buildtool.trace.ObtTrace
 import optimus.buildtool.utils.GitUtils
 import optimus.platform._
+import optimus.platform.util.Log
 import org.eclipse.jgit.lib.Constants
 
 final case class ScanDetails(watchedPaths: Set[Path], scannedFiles: Int)
@@ -69,7 +70,7 @@ object ScanDetails {
       fileFilter: PathFilter,
       dirFilter: PathFilter,
       maxDepth: Int): ReactiveDirectory =
-    SimpleReactiveDirectory(path, fileFilter = fileFilter, dirFilter = dirFilter, maxDepth)
+    new SimpleReactiveDirectory(path, fileFilter = fileFilter, dirFilter = dirFilter, maxDepth)
 
   @scenarioIndependent @node def lookupSourceFolder(
       workspaceSourceRoot: Directory,
@@ -83,7 +84,7 @@ object ScanDetails {
   override def scanDetails: ScanDetails = ScanDetails(Set.empty, 0)
 }
 
-@entity class ReactiveDirectoryFactory(private val watcher: DirectoryWatcher) extends DirectoryFactory {
+@entity class ReactiveDirectoryFactory(private val watcher: DirectoryWatcher) extends DirectoryFactory with Log {
   @scenarioIndependent @node def lookupDirectory(
       path: Path,
       fileFilter: PathFilter,
@@ -91,7 +92,7 @@ object ScanDetails {
       maxDepth: Int): ReactiveDirectory = {
     // note that registering is idempotent so if we get a cache miss on this node and do it again, it's fine
     watcher.registerPath(path, notificationFilter = fileFilter, dirFilter = dirFilter, maxDepth)
-    SimpleReactiveDirectory(path, fileFilter = fileFilter, dirFilter = dirFilter, maxDepth)
+    new SimpleReactiveDirectory(path, fileFilter = fileFilter, dirFilter = dirFilter, maxDepth)
   }
 
   @scenarioIndependent @node def lookupSourceFolder(
@@ -124,7 +125,7 @@ object ScanDetails {
   override def scanDetails: ScanDetails = ScanDetails(watcher.watchedPaths, watcher.scannedFiles)
 }
 
-@entity class GitSourceFolderFactory(utils: GitUtils) extends SourceFolderFactory {
+@entity class GitSourceFolderFactory(utils: GitUtils) extends SourceFolderFactory with Log {
 
   @node override def lookupSourceFolder(
       workspaceSourceRoot: Directory,

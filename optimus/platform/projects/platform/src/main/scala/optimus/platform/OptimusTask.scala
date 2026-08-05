@@ -47,6 +47,7 @@ import optimus.platform.runtime._
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.util.concurrent.atomic.AtomicReference
+import optimus.scala212.DefaultSeq._
 import scala.io.Source
 import scala.jdk.CollectionConverters._
 import scala.util.control.NonFatal
@@ -99,7 +100,10 @@ object OptimusTask extends InitSession {
     val scenarioState = components.createUntweakedScenarioState(scopedInputs, scopedPlugins)
     val runtime = scenarioState.environment
     try {
-      EvaluationContext.initializeWithNewInitialTime(scenarioState)
+      if (runtime.config.envName == RuntimeEnvironment.KnownNames.EnvNone)
+        EvaluationContext.initialize(scenarioState)
+      else
+        EvaluationContext.initializeWithNewInitialTime(scenarioState)
 
       // TODO (OPTIMUS-21169): this path can be removed when all brokers support
       // resolving allRoles on the server-side during session establishment (EstablishAllRolesWithSession)
@@ -246,7 +250,7 @@ trait OptimusTask {
       new RuntimeComponents(runtimeConfig, asyncConfigOpt, _))
   }
 
-  @deprecating(suggestion = "Please find a structured way to manage optimus thread initialization. Do not use.")
+  @deprecating("Please find a structured way to manage optimus thread initialization. Do not use.")
   protected final def unsafeDoNotUseForceInitThread(
       asyncConfigOpt: Option[DalAsyncConfig] = Some(DalAsyncBatchingConfig.default)): Unit = {
     val components =

@@ -66,7 +66,7 @@ abstract class AbstractRemoteDSIProxyWithLeaderElector(
 
   leaderElectorClient.addListener(this)
 
-  final override def update(brokers: Brokers): Unit = {
+  final def update(brokers: Brokers): Unit = {
     this synchronized {
       if (connStr.nonEmpty && shouldCloseClient(brokers)) {
         AbstractRemoteDSIProxyWithLeaderElector.log.info(
@@ -524,7 +524,7 @@ class FixedReadRemoteDSIProxyList(
   val establishedSessionFetcher: AtomicReference[SessionFetcher] = new AtomicReference[SessionFetcher]()
 
   val electionClientListener = new LeaderElectorClientListener {
-    override def update(brokers: Brokers): Unit = {
+    def update(brokers: Brokers): Unit = {
       val listOfAllBrokers: List[String] = brokers.readBrokers.toList ++ List(brokers.writeBroker.getOrElse(""))
       val currentConnections = getAvailableConnections
       if (

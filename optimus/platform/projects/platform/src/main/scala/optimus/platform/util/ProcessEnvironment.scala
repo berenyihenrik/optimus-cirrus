@@ -22,6 +22,7 @@ import java.lang.management.ManagementFactory
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
+import optimus.scala212.DefaultSeq._
 import scala.collection.compat._
 import scala.jdk.CollectionConverters._
 import scala.util.Try

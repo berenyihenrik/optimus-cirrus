@@ -41,7 +41,7 @@ class ConfigurationMessagesScopedCompilation(
   def messages: IndexedSeq[Artifact] =
     compile(ArtifactType.ValidationMessages, None) {
       val artifactId = InternalArtifactId(scope.id, ArtifactType.ValidationMessages, None)
-      val configurationValidator = ConfigurationValidator(scopeId, forbiddenDependencies)
+      val configurationValidator = new ConfigurationValidator(scopeId, forbiddenDependencies)
       // Only do the forbidden dependencies check if the forbidden dependencies defined are valid (no duplicate definitions)
       val messages = configurationValidator.duplicateDefinitionsCheck.getOrElse {
         allDependencies.apar.flatMap { sd =>

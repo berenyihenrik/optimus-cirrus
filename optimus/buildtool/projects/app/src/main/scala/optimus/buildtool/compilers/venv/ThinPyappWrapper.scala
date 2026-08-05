@@ -208,7 +208,7 @@ object VenvUtils extends Log {
   }
 
   import optimus.buildtool.cache.NodeCaching.reallyBigCache
-  `ensureVenvExists_info`.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }
 
 object PythonLauncher extends Log {

@@ -16,8 +16,7 @@ import optimus.platform.annotations.deprecating
 import optimus.platform.dal.QueryTemporality
 import optimus.platform.temporalSurface.impl.LeafTemporalSurfaceImpl
 
-@deprecating( // not really deprecated; just restricting usage
-  suggestion = "This util is used to extract info of TemporalSurface - contact Optimus Graph")
+@deprecating("This util is used to extract info of TemporalSurface - contact Optimus Graph") // not really deprecated; just restricting usage
 object TemporalSurfaceVisualisationUtils {
 
   def currentMatcherLog(matcher: TemporalSurfaceMatcher): String = matcher match {

@@ -127,7 +127,7 @@ object MessagesProtoClient extends CommandProtoSerialization {
       requestBatcher: ClientRequestBatcher
   ): Response = needsPlugin
 
-  override val log: Logger = getLogger(this)
+  val log: Logger = getLogger(this)
 
   val batchSenderPlugin: SchedulerPlugin = new SchedulerPlugin {
 

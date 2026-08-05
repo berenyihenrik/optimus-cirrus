@@ -78,6 +78,7 @@ import optimus.buildtool.utils.PathUtils
 import optimus.buildtool.utils.Utils
 import optimus.buildtool.utils.Utils.distinctLast
 import optimus.platform._
+import optimus.platform.util.Log
 
 import java.util.Properties
 import scala.collection.compat._
@@ -94,7 +95,7 @@ final case class RunConfCompilerOutput(
     messages: CompilerMessagesArtifact,
     configs: Seq[RunConf])
 
-@entity trait AsyncRunConfCompiler {
+@entity trait AsyncRunConfCompiler extends Log {
   def obtWorkspaceProperties: Config
   def runConfSubstitutionsValidator: RunConfSubstitutionsValidator
 
@@ -792,7 +793,7 @@ final class StaticRunscriptCompilationBindingSources(
       .withValue("stratosphereSrcDir", noPath)
       .withValue("userHome", noPath)
 
-    AsyncRunConfCompilerImpl(obtConfig, rtIshConfig, dependencyCopier)
+    new AsyncRunConfCompilerImpl(obtConfig, rtIshConfig, dependencyCopier)
   }
 
   @node private[compilers] def getJavaModule(c: Config): Option[JavaModule] =
@@ -838,5 +839,5 @@ final class StaticRunscriptCompilationBindingSources(
     }
   }
 
-  output.setCustomCache(NodeCaching.reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

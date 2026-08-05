@@ -31,6 +31,7 @@ import optimus.buildtool.utils.Commit
 import optimus.buildtool.utils.CompilePathBuilder
 import optimus.buildtool.utils.GitLog
 import optimus.platform._
+import optimus.platform.util.Log
 
 trait AnalysisLocator {
   @async def saveLocator(
@@ -208,7 +209,7 @@ final case class AnalysisLocatorImpl(
         .flatMap { availableHashes =>
           log.debug(s"[$id] All available commit hashes: ${availableHashes.mkString(", ")}")
 
-          val lookup = LookupByCommit(
+          val lookup = new LookupByCommit(
             localArtifactStore,
             remoteArtifactReader,
             id,
@@ -229,7 +230,7 @@ final case class AnalysisLocatorImpl(
           log.debug(s"[$id] No timestamp-based local locators found")
       }
       val lookup =
-        LookupByTimestamp(
+        new LookupByTimestamp(
           localArtifactStore,
           remoteArtifactReader,
           id,
@@ -257,7 +258,7 @@ final case class AnalysisLocatorImpl(
     analysisType: AnalysisArtifactType,
     otherRequiredTypes: Seq[CachedArtifactType],
     optionalTypes: Seq[CachedArtifactType]
-) {
+) extends Log {
 
   @async protected def analysisForLocator(locator: LocatorArtifact, locatorType: String): Option[AnalysisArtifact] = {
     val locatorPrefix = if (locatorType.nonEmpty) s"$locatorType " else ""

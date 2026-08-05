@@ -36,6 +36,7 @@ import optimus.buildtool.trace.ObtTrace
 import optimus.buildtool.utils.CompilePathBuilder
 import optimus.buildtool.utils.Utils.{distinctLast, distinctLastBy}
 import optimus.platform._
+import optimus.platform.util.Log
 
 import scala.collection.compat._
 import scala.collection.immutable.{IndexedSeq, Seq}
@@ -54,7 +55,8 @@ import scala.collection.immutable.{IndexedSeq, Seq}
     scopedCompilationFactory: CompilationNodeFactory,
     cache: ArtifactCache,
     hasher: FingerprintHasher
-) extends HasScopeId {
+) extends HasScopeId
+    with Log {
 
   private def isMavenCompatible: Boolean =
     mavenOnly || (externalNativeDependencies.isEmpty && dependencies.hasMavenLibsOrEmpty)
@@ -163,8 +165,6 @@ object ScopeDependencies {
       case RuntimeResolution                         => scope.runtimeDependencies
     }
 
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // avoiding resolving external dependencies multiple times as this could make our build slower than necessary
-  resolution.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

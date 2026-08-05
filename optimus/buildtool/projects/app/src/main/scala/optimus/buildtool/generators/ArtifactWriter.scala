@@ -49,7 +49,7 @@ import java.nio.file.Files
       val tempDir = Directory(Files.createTempDirectory(tempJar.parent.path, ""))
       val outputDir = tempDir.resolveDir(sourcePath)
       Utils.createDirectories(outputDir)
-      val context = ArtifactWriteContext(this, tempDir, outputDir, sourcePath, tempJar)
+      val context = new ArtifactWriteContext(this, tempDir, outputDir, sourcePath, tempJar)
       Some(f(context))
     }
 

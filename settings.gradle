@@ -45,8 +45,10 @@ include(
   'platform-priql',
   'platform-priql-dal',
   'platform-priql-dal-persistence',
+  'platform-rest-utils',
   'platform-versioning-runtime',
   'platform-platform',
+  'platform-git-utils',
 
   // stratosphere
   'stratosphere-bootstrap',
@@ -94,8 +96,10 @@ project(':platform-core').projectDir = file('optimus/platform/projects/core')
 project(':platform-priql').projectDir = file('optimus/platform/projects/priql')
 project(':platform-priql-dal').projectDir = file('optimus/platform/projects/priql_dal')
 project(':platform-priql-dal-persistence').projectDir = file('optimus/platform/projects/priql_dal_persistence')
+project(':platform-rest-utils').projectDir = file('optimus/platform/projects/rest-utils')
 project(':platform-versioning-runtime').projectDir = file('optimus/platform/projects/versioning_runtime')
 project(':platform-platform').projectDir = file('optimus/platform/projects/platform')
+project(':platform-git-utils').projectDir = file('optimus/platform/projects/git-utils')
 project(':platform-bitbucket-utils').projectDir = file('optimus/platform/projects/bitbucket-utils')
 project(':platform-security-akka-http-client').projectDir = file('optimus/platform/projects/security_akka_http-client')
 

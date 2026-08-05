@@ -46,7 +46,7 @@ object OptimusOffGraphExecutor {
   private val coreThreadTimeoutMs =
     sys.props.getOrElse("optimus.platform.OptimusOffGraphExecutor.coreThreadTimeoutMs", "1000").toInt
 
-  def create(service: ExecutorService, name: String) = OptimusOffGraphExecutor(service, PluginType(name))
+  def create(service: ExecutorService, name: String) = new OptimusOffGraphExecutor(service, PluginType(name))
 
   lazy val Default = {
     val counter = new AtomicInteger(1)

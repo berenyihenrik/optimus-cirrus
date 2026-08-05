@@ -45,6 +45,7 @@ import optimus.buildtool.utils.Jars
 import optimus.buildtool.utils.PathUtils
 import optimus.buildtool.utils.OptimusBuildToolAssertions
 import optimus.platform._
+import optimus.platform.util.Log
 
 import java.nio.file.Path
 import java.time.Instant
@@ -108,9 +109,9 @@ private[buildtool] object PathedArtifact {
   @entity private class ArtifactVersion(path: String) extends TrackedExternalState
   @entersGraph def registerDeletion(p: Path): Tweak = {
     ObtTrace.addToStat(ObtStats.DeletedArtifacts, 1)
-    ArtifactVersion(Pathed.pathString(p)).tweakVersion()
+    new ArtifactVersion(Pathed.pathString(p)).tweakVersion()
   }
-  @node def version(asset: Asset): Int = ArtifactVersion(asset.pathString).version
+  @node def version(asset: Asset): Int = new ArtifactVersion(asset.pathString).version
 }
 
 @entity private[buildtool] sealed trait PathedArtifact extends Artifact with Pathed with PathedEntity {
@@ -129,14 +130,14 @@ private[buildtool] object PathedArtifact {
   final def shouldBeStored: Boolean = storeWithErrors || !hasErrors
 
   @node def watchForDeletion(): this.type = {
-    ArtifactVersion(pathString).establishDependency()
+    new ArtifactVersion(pathString).establishDependency()
     this
   }
 
   override def toString: String = s"${getClass.getSimpleName}($id, $path)"
 }
 
-@entity private[buildtool] sealed trait StoreJson { self: PathedArtifact =>
+@entity private[buildtool] sealed trait StoreJson extends Log { self: PathedArtifact =>
 
   final def storeJson(): Unit =
     if (shouldBeStored) writeAsJson()
@@ -223,7 +224,7 @@ sealed trait CachedArtifact[+T <: ExternalHashedArtifact] {
   override def path: Path = file.path
 
   @node def copy(newFile: FileAsset): ExternalBinaryArtifact =
-    ExternalBinaryArtifact(id, isMaven, newFile)
+    new ExternalBinaryArtifact(id, isMaven, newFile)
 }
 
 object ExternalBinaryArtifact {
@@ -232,7 +233,7 @@ object ExternalBinaryArtifact {
       isMaven: Boolean,
       file: FileAsset
   ) extends CachedArtifact[ExternalBinaryArtifact] {
-    @entersGraph override def asEntity: ExternalBinaryArtifact = ExternalBinaryArtifact(id, isMaven, file)
+    @entersGraph override def asEntity: ExternalBinaryArtifact = new ExternalBinaryArtifact(id, isMaven, file)
   }
 }
 
@@ -249,7 +250,7 @@ object ExternalBinaryArtifact {
   override def path: Path = file.path
 
   @node def copy(newFile: FileAsset): ExternalMetadataArtifact =
-    ExternalMetadataArtifact(id, isMaven, newFile)
+    new ExternalMetadataArtifact(id, isMaven, newFile)
 }
 
 object ExternalMetadataArtifact {
@@ -258,7 +259,7 @@ object ExternalMetadataArtifact {
       isMaven: Boolean,
       file: FileAsset
   ) extends CachedArtifact[ExternalMetadataArtifact] {
-    @entersGraph override def asEntity: ExternalMetadataArtifact = ExternalMetadataArtifact(id, isMaven, file)
+    @entersGraph override def asEntity: ExternalMetadataArtifact = new ExternalMetadataArtifact(id, isMaven, file)
   }
 }
 
@@ -325,7 +326,7 @@ object FingerprintArtifact {
       fingerprintFile: FileAsset,
       hash: String
   ): FingerprintArtifact with PathedArtifact =
-    FingerprintArtifactImpl(id, fingerprintFile, hash).watchForDeletion()
+    new FingerprintArtifactImpl(id, fingerprintFile, hash).watchForDeletion()
   // Artifacts created with `unwatched` will not be monitored for deletion automatically, and so will need to be
   // watched separately. All uses of `unwatched` outside tests should be accompanied by a method detailing how the
   // deletion monitoring will be achieved.
@@ -334,13 +335,13 @@ object FingerprintArtifact {
       fingerprintFile: FileAsset,
       hash: String
   ): FingerprintArtifact with PathedArtifact =
-    FingerprintArtifactImpl(id, fingerprintFile, hash)
+    new FingerprintArtifactImpl(id, fingerprintFile, hash)
 
   def empty(
       id: InternalArtifactId,
       hash: String
   ): FingerprintArtifact =
-    EmptyFingerprintArtifact(id, hash)
+    new EmptyFingerprintArtifact(id, hash)
 }
 
 @entity private[buildtool] final class GeneratedSourceArtifact private (
@@ -402,7 +403,7 @@ object GeneratedSourceArtifact {
       messages: Seq[CompilationMessage],
       hasErrors: Boolean
   ): GeneratedSourceArtifact =
-    GeneratedSourceArtifact(scopeId, generatorType, generatorName, sourceJar, sourcePath, messages, hasErrors)
+    new GeneratedSourceArtifact(scopeId, generatorType, generatorName, sourceJar, sourcePath, messages, hasErrors)
       .watchForDeletion()
 
   // Artifacts created with `unwatched` will not be monitored for deletion automatically, and so will need to be
@@ -416,7 +417,7 @@ object GeneratedSourceArtifact {
       sourcePath: RelativePath,
       messages: Seq[CompilationMessage]
   ): GeneratedSourceArtifact =
-    GeneratedSourceArtifact(
+    new GeneratedSourceArtifact(
       scopeId,
       generatorType,
       generatorName,
@@ -514,7 +515,7 @@ object InternalClassFileArtifact {
       containsAgent: Boolean = false,
       containsOrUsedByMacros: Boolean = false
   ): InternalClassFileArtifact =
-    InternalClassFileArtifact(
+    new InternalClassFileArtifact(
       id,
       file,
       precomputedContentsHash,
@@ -536,7 +537,7 @@ object InternalClassFileArtifact {
       containsAgent: Boolean = false,
       containsOrUsedByMacros: Boolean = false
   ): InternalClassFileArtifact =
-    InternalClassFileArtifact(
+    new InternalClassFileArtifact(
       id,
       file,
       precomputedContentsHash,
@@ -658,7 +659,7 @@ object InternalClassFileArtifact {
       containsOrUsedByMacros: Boolean = false,
       isMaven: Boolean = false
   ): ExternalClassFileArtifact =
-    ExternalClassFileArtifact(
+    new ExternalClassFileArtifact(
       id,
       file,
       source,
@@ -681,7 +682,7 @@ object InternalClassFileArtifact {
       containsOrUsedByMacros: Boolean = false,
       isMaven: Boolean = false
   ): ExternalClassFileArtifact =
-    ExternalClassFileArtifact(
+    new ExternalClassFileArtifact(
       id,
       file,
       source,
@@ -730,7 +731,7 @@ object InternalClassFileArtifact {
   def debugFile: Option[FileInJarAsset] = debug.map(f => FileInJarAsset(file, f))
 
   @node def copy(file: JarAsset = file): InternalCppArtifact =
-    InternalCppArtifact(scopeId, file, precomputedContentsHash, osVersion, release, debug, messages, cachedHasErrors)
+    new InternalCppArtifact(scopeId, file, precomputedContentsHash, osVersion, release, debug, messages, cachedHasErrors)
 
   private def messageSummary = MessagesArtifact.messageSummary(messages)
 
@@ -749,7 +750,7 @@ object InternalCppArtifact {
       messages: Seq[CompilationMessage],
       hasErrors: Boolean
   ): InternalCppArtifact =
-    InternalCppArtifact(
+    new InternalCppArtifact(
       scopeId = scopeId,
       file = file,
       precomputedContentsHash = precomputedContentsHash,
@@ -776,7 +777,7 @@ object InternalCppArtifact {
   override def taskCategory: CategoryTrace = trace.Python
 
   @node def copy(file: FileAsset = file): PythonArtifact =
-    PythonArtifact(scopeId, file, osVersion, messages, cachedHasErrors, inputsHash, python)
+    new PythonArtifact(scopeId, file, osVersion, messages, cachedHasErrors, inputsHash, python)
 }
 
 object PythonArtifact {
@@ -787,7 +788,7 @@ object PythonArtifact {
       messages: Seq[CompilationMessage],
       hasErrors: Boolean,
       inputsHash: String,
-      python: PythonDefinition): PythonArtifact = PythonArtifact(
+      python: PythonDefinition): PythonArtifact = new PythonArtifact(
     scopeId = scopeId,
     file = file,
     osVersion = osVersion,
@@ -821,7 +822,7 @@ object ElectronArtifact {
       precomputedContentsHash: String,
       mode: NpmBuildMode,
       executables: Seq[String]): ElectronArtifact =
-    ElectronArtifact(scopeId, file, precomputedContentsHash, mode, executables)
+    new ElectronArtifact(scopeId, file, precomputedContentsHash, mode, executables)
 }
 
 /** Represents internal jar files which contain compiled runconf. */
@@ -851,7 +852,7 @@ object CompiledRunconfArtifact {
       file: JarAsset,
       precomputedContentsHash: String
   ): CompiledRunconfArtifact =
-    CompiledRunconfArtifact(scopeId, file, precomputedContentsHash).watchForDeletion()
+    new CompiledRunconfArtifact(scopeId, file, precomputedContentsHash).watchForDeletion()
 }
 
 /** Represents internal jar files which contain generic config/script files. */
@@ -891,7 +892,7 @@ object GenericFilesArtifact {
       messages: Seq[CompilationMessage],
       hasErrors: Boolean
   ): GenericFilesArtifact =
-    GenericFilesArtifact(scopeId, file, messages, hasErrors).watchForDeletion()
+    new GenericFilesArtifact(scopeId, file, messages, hasErrors).watchForDeletion()
 }
 
 /** represents a jar of scala signatures (i.e. not classes) */
@@ -925,7 +926,7 @@ object SignatureArtifact {
       precomputedContentsHash: String,
       incremental: Boolean
   ): SignatureArtifact =
-    SignatureArtifact(id, signatureFile, precomputedContentsHash, incremental).watchForDeletion()
+    new SignatureArtifact(id, signatureFile, precomputedContentsHash, incremental).watchForDeletion()
 
   // Artifacts created with `unwatched` will not be monitored for deletion automatically, and so will need to be
   // watched separately. All uses of `unwatched` outside tests should be accompanied by a method detailing how the
@@ -936,7 +937,7 @@ object SignatureArtifact {
       precomputedContentsHash: String,
       incremental: Boolean
   ): SignatureArtifact =
-    SignatureArtifact(id, signatureFile, precomputedContentsHash, incremental)
+    new SignatureArtifact(id, signatureFile, precomputedContentsHash, incremental)
 }
 
 @entity private[buildtool] final class AnalysisArtifact private (
@@ -956,7 +957,7 @@ object AnalysisArtifact {
       id: ArtifactId,
       analysisFile: JarAsset,
       incremental: Boolean
-  ): AnalysisArtifact = AnalysisArtifact(id, analysisFile, incremental).watchForDeletion()
+  ): AnalysisArtifact = new AnalysisArtifact(id, analysisFile, incremental).watchForDeletion()
 
   // Artifacts created with `unwatched` will not be monitored for deletion automatically, and so will need to be
   // watched separately. All uses of `unwatched` outside tests should be accompanied by a method detailing how the
@@ -965,7 +966,7 @@ object AnalysisArtifact {
       id: ArtifactId,
       analysisFile: JarAsset,
       incremental: Boolean
-  ): AnalysisArtifact = AnalysisArtifact(id, analysisFile, incremental)
+  ): AnalysisArtifact = new AnalysisArtifact(id, analysisFile, incremental)
 }
 
 /** represents a pathing jar (i.e. a jar with a Class-Path in the META-INF/MANIFEST.MF file and no other content) */
@@ -982,7 +983,7 @@ object AnalysisArtifact {
 
 object PathingArtifact {
   @node def create(scopeId: ScopeId, pathingFile: JarAsset, precomputedContentsHash: String): PathingArtifact =
-    PathingArtifact(scopeId, pathingFile, precomputedContentsHash).watchForDeletion()
+    new PathingArtifact(scopeId, pathingFile, precomputedContentsHash).watchForDeletion()
 }
 
 @entity final class ResolutionArtifact private (
@@ -1045,7 +1046,7 @@ object ResolutionArtifact {
       resolutionFile: JsonAsset,
       taskCategory: trace.ResolveTrace
   ): ResolutionArtifact =
-    ResolutionArtifact(id, result, resolutionFile, taskCategory, MessagesArtifact.hasErrors(result.messages))
+    new ResolutionArtifact(id, result, resolutionFile, taskCategory, MessagesArtifact.hasErrors(result.messages))
       .watchForDeletion()
 
   @node private[artifacts] def create(
@@ -1055,7 +1056,7 @@ object ResolutionArtifact {
       taskCategory: trace.ResolveTrace,
       hasErrors: Boolean
   ): ResolutionArtifact =
-    ResolutionArtifact(id, result, resolutionFile, taskCategory, hasErrors).watchForDeletion()
+    new ResolutionArtifact(id, result, resolutionFile, taskCategory, hasErrors).watchForDeletion()
 }
 
 @entity private[buildtool] final class InMemoryMessagesArtifact(
@@ -1075,7 +1076,7 @@ object InMemoryMessagesArtifact {
       messages: Seq[CompilationMessage],
       taskCategory: MessageTrace
   ): InMemoryMessagesArtifact =
-    InMemoryMessagesArtifact(id, messages, taskCategory, MessagesArtifact.hasErrors(messages))
+    new InMemoryMessagesArtifact(id, messages, taskCategory, MessagesArtifact.hasErrors(messages))
 }
 
 @entity private[buildtool] final class CompilerMessagesArtifact private (
@@ -1140,7 +1141,7 @@ object CompilerMessagesArtifact {
       taskCategory: MessageTrace,
       incremental: Boolean
   ): CompilerMessagesArtifact =
-    CompilerMessagesArtifact(
+    new CompilerMessagesArtifact(
       id,
       messageFile,
       messages,
@@ -1159,7 +1160,7 @@ object CompilerMessagesArtifact {
       taskCategory: MessageTrace,
       incremental: Boolean
   ): CompilerMessagesArtifact =
-    CompilerMessagesArtifact(
+    new CompilerMessagesArtifact(
       id,
       messageFile,
       messages,
@@ -1182,7 +1183,7 @@ object CompilerMessagesArtifact {
       taskCategory: MessageTrace,
       incremental: Boolean
   ): CompilerMessagesArtifact =
-    CompilerMessagesArtifact(
+    new CompilerMessagesArtifact(
       id,
       messageFile,
       messages,
@@ -1200,7 +1201,7 @@ object CompilerMessagesArtifact {
       taskCategory: MessageTrace,
       incremental: Boolean
   ): CompilerMessagesArtifact =
-    CompilerMessagesArtifact(
+    new CompilerMessagesArtifact(
       id,
       messageFile,
       messages,
@@ -1220,7 +1221,7 @@ object CompilerMessagesArtifact {
       incremental: Boolean,
       hasErrors: Boolean
   ): CompilerMessagesArtifact =
-    CompilerMessagesArtifact(
+    new CompilerMessagesArtifact(
       id,
       messageFile,
       messages,
@@ -1253,7 +1254,7 @@ object CompilerMessagesArtifact {
     )
 
   def withTimestamp(newTimestamp: Instant): LocatorArtifact =
-    LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, newTimestamp)
+    new LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, newTimestamp)
 
   def summary: String = s"${commitHash.getOrElse("NOCOMMIT")} ($timestamp)"
 
@@ -1275,7 +1276,7 @@ object LocatorArtifact {
       artifactHash: String,
       timestamp: Instant
   ): LocatorArtifact =
-    LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, timestamp).watchForDeletion()
+    new LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, timestamp).watchForDeletion()
 
   def unwatched(
       scopeId: ScopeId,
@@ -1284,7 +1285,7 @@ object LocatorArtifact {
       commitHash: Option[String],
       artifactHash: String,
       timestamp: Instant
-  ): LocatorArtifact = LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, timestamp)
+  ): LocatorArtifact = new LocatorArtifact(scopeId, analysisType, locatorFile, commitHash, artifactHash, timestamp)
 }
 
 @entity final class ProcessorArtifact private (
@@ -1321,7 +1322,7 @@ object ProcessorArtifact {
       messages: Seq[CompilationMessage],
       hasErrors: Boolean
   ): ProcessorArtifact =
-    ProcessorArtifact(scopeId, processorName, tpe, file, messages, hasErrors).watchForDeletion()
+    new ProcessorArtifact(scopeId, processorName, tpe, file, messages, hasErrors).watchForDeletion()
 
   // Artifacts created with `unwatched` will not be monitored for deletion automatically, and so will need to be
   // watched separately. All uses of `unwatched` outside tests should be accompanied by a method detailing how the
@@ -1333,5 +1334,5 @@ object ProcessorArtifact {
       sourceJar: JarAsset,
       messages: Seq[CompilationMessage]
   ): ProcessorArtifact =
-    ProcessorArtifact(scopeId, processorName, tpe, sourceJar, messages, MessagesArtifact.hasErrors(messages))
+    new ProcessorArtifact(scopeId, processorName, tpe, sourceJar, messages, MessagesArtifact.hasErrors(messages))
 }

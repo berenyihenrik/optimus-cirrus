@@ -116,7 +116,7 @@ private class BitemporalSpaceResolverImpl extends BitemporalSpaceResolver {
 
     val data: Vector[SelectSpaceResult.Rectangle] =
       resultSet.result.iterator.map(_(0).asInstanceOf[SelectSpaceResult.Rectangle]).toVector
-    if (data.isEmpty) EmptyBitemporalSpace(e.dal$entityRef, rtt) else EntityBitemporalSpaceImpl[T](data.toSet, rtt)
+    if (data.isEmpty) EmptyBitemporalSpace(e.dal$entityRef, rtt) else new EntityBitemporalSpaceImpl[T](data.toSet, rtt)
   }
 }
 

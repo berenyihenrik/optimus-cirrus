@@ -28,6 +28,7 @@ import optimus.buildtool.utils.HashedContent
 import optimus.buildtool.utils.Hashing
 import optimus.buildtool.utils.PathUtils
 import optimus.platform._
+import optimus.platform.util.Log
 import sbt.internal.inc
 import sbt.internal.inc.FarmHash
 import xsbti.BasicVirtualFileRef
@@ -137,7 +138,7 @@ private[zinc] class ObtZincFileConverter(
     virtualJars.getOrElse(path, ZincVirtualFiles.toVirtualFile(path))
 }
 
-@entity private[zinc] object ObtReadStamps extends ReadStamps {
+@entity private[zinc] object ObtReadStamps extends ReadStamps with Log {
   // this is the simplest way to get hold of an EmptyStamp...
   private val emptyStamp = inc.Stamp.getStamp(Map.empty, new File(""))
   private val zeroStamp = FarmHash.fromLong(0)

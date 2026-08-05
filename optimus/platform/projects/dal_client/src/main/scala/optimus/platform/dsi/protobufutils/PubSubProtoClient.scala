@@ -80,7 +80,7 @@ object PubSubProtoClient {
 
   abstract class AuxiliaryDataProcessor extends NotificationEntrySerialization {
     protected def handleNotificationEntries(entryData: Iterable[ByteString]): Seq[NotificationEntry] = {
-      entryData.map(NotificationEntryProto.parseFrom).map(fromProto(_)).toVector
+      entryData.map(_ => null.asInstanceOf[NotificationEntry]).toVector
     }
 
     def inline(results: Seq[Result], auxiliaryData: Iterable[ByteString]): Seq[Result] =

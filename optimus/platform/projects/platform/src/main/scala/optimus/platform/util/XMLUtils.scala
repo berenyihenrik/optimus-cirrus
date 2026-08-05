@@ -23,6 +23,6 @@ object XMLUtils {
 
   def hdomToScala(doc: Document): Node = {
     val source = new HDOMSource(doc)
-    CustomXmlLoader(xmlReader = Some(source.getXMLReader)).loadDocument(source.getInputSource).docElem
+    CustomXmlLoader(xmlReader = Some(source.getXMLReader)).load(source.getInputSource)
   }
 }

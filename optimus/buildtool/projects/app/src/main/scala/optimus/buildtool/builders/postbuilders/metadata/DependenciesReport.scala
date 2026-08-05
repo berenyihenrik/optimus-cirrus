@@ -108,7 +108,7 @@ object DependenciesReport {
     val reports = resolution.webDependencies.apar.map(DependencyReport.fromWebDependency(_, Set(qualifier)))
     val toolingReports =
       resolution.tools.apar.map(DependencyReport.fromWebToolingDefinition(_, Set(Tooling)))
-    val webLibsReport = configs.apar.flatMap { case (id, conf) =>
+    val webLibsReport = configs.toIndexedSeq.apar.flatMap { case (id, conf) =>
       conf.webConfig.map(_.libs) match {
         case Some(libs) => getNpmLibsReports(id, libs, settings, qualifier)
         case None       => Set[DependencyReport]()
@@ -138,7 +138,7 @@ object DependenciesReport {
   @node private def getElectronReports(
       settings: MetadataSettings,
       qualifier: QualifierReport,
-      configs: Map[ScopeId, ScopeConfiguration]): Set[DependencyReport] = configs.apar.flatMap { case (id, conf) =>
+      configs: Map[ScopeId, ScopeConfiguration]): Set[DependencyReport] = configs.toIndexedSeq.apar.flatMap { case (id, conf) =>
     val electronLibReport: Set[DependencyReport] = conf.electronConfig.map(_.libs) match {
       case Some(libs) => getNpmLibsReports(id, libs, settings, qualifier)
       case None       => Set.empty
@@ -151,7 +151,7 @@ object DependenciesReport {
   @node private def getResolutions(
       compilations: Map[ScopeId, ScopedCompilation],
       qualifier: QualifierReport): Seq[ResolutionResult] =
-    compilations.apar
+    compilations.toIndexedSeq.apar
       .flatMap { case (k, v) => v.allResolutions.getOrElse(qualifier, Nil) }
       .to(Seq)
       .filterNot(_.resolvedArtifacts.isEmpty)

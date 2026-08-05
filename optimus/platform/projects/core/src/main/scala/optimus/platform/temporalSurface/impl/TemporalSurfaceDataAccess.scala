@@ -11,6 +11,7 @@
  */
 package optimus.platform.temporalSurface.impl
 
+import optimus.core.NodeAPI
 import optimus.platform.annotations.nodeSync
 import optimus.graph.NodeFuture
 import optimus.platform.storable.EntityReference
@@ -27,7 +28,8 @@ trait TemporalSurfaceDataAccess {
       sourceTemporalitySurface: LeafTemporalSurface): Seq[operation.ItemKey]
   def getItemKeys$queued(
       operation: TemporalSurfaceQuery,
-      sourceTemporalitySurface: LeafTemporalSurface): NodeFuture[Seq[operation.ItemKey]]
+      sourceTemporalitySurface: LeafTemporalSurface): NodeFuture[Seq[operation.ItemKey]] =
+    NodeAPI.queuedNodeOf(getItemKeys(operation, sourceTemporalitySurface))
 
   @nodeSync def getItemData(
       operation: TemporalSurfaceQuery,
@@ -36,12 +38,14 @@ trait TemporalSurfaceDataAccess {
   def getItemData$queued(
       operation: TemporalSurfaceQuery,
       sourceTemporalitySurface: LeafTemporalSurface,
-      itemTemporalitySurface: LeafTemporalSurface): NodeFuture[Map[operation.ItemKey, operation.ItemData]]
+      itemTemporalitySurface: LeafTemporalSurface): NodeFuture[Map[operation.ItemKey, operation.ItemData]] =
+    NodeAPI.queuedNodeOf(getItemData(operation, sourceTemporalitySurface, itemTemporalitySurface))
 
   @nodeSync def getSingleItemData(operation: TemporalSurfaceQuery, sourceTemporalitySurface: LeafTemporalSurface)(
       itemKey: operation.ItemKey): operation.ItemData
   def getSingleItemData$queued(operation: TemporalSurfaceQuery, sourceTemporalitySurface: LeafTemporalSurface)(
-      itemKey: operation.ItemKey): NodeFuture[operation.ItemData]
+      itemKey: operation.ItemKey): NodeFuture[operation.ItemData] =
+    NodeAPI.queuedNodeOf(getSingleItemData(operation, sourceTemporalitySurface)(itemKey))
 
   @nodeSync def getClassInfo(
       operation: TemporalSurfaceQuery,
@@ -54,6 +58,7 @@ trait TemporalSurfaceDataAccess {
       surface: TemporalSurface,
       entityRef: EntityReference,
       requireConcrete: Boolean,
-      reason: EntityReferenceQueryReason): NodeFuture[ClassInfo]
+      reason: EntityReferenceQueryReason): NodeFuture[ClassInfo] =
+    NodeAPI.queuedNodeOf(getClassInfo(operation, surface, entityRef, requireConcrete, reason))
 
 }

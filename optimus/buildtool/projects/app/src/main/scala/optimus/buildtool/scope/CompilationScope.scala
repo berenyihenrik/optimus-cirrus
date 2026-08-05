@@ -334,10 +334,10 @@ object CompilationScope {
       mischief: Option[MischiefArgs],
       buildAfsMapping: Boolean
   ): CompilationScope = {
-    val hasher = FingerprintHasher(id, pathBuilder, cache.store, factory.freezeHash, mischief.nonEmpty)
+    val hasher = new FingerprintHasher(id, pathBuilder, cache.store, factory.freezeHash, mischief.nonEmpty)
 
     def mkScopeDeps(tpe: ResolutionArtifactType, deps: Dependencies, nativeDeps: Seq[NativeDependencyDefinition]) =
-      ScopeDependencies(
+      new ScopeDependencies(
         id = id,
         mavenOnly = config.flags.mavenOnly,
         skipDependencyMappingValidation = config.flags.skipDependencyMappingValidation,
@@ -358,9 +358,9 @@ object CompilationScope {
     val runtimeDependencies =
       mkScopeDeps(RuntimeResolution, config.runtimeDependencies, config.externalNativeDependencies)
 
-    val upstream = UpstreamArtifacts(compileDependencies, compileOnlyDependencies, runtimeDependencies)
+    val upstream = new UpstreamArtifacts(compileDependencies, compileOnlyDependencies, runtimeDependencies)
 
-    CompilationScope(
+    new CompilationScope(
       id,
       config,
       sourceFolders.toVector,

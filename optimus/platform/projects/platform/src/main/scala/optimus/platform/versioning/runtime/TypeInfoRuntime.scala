@@ -19,11 +19,9 @@ import optimus.platform.versioning.VersioningUtilsBase
 
 import scala.collection.immutable.SortedMap
 import scala.reflect.api.JavaUniverse
-import scala.reflect.runtime.{currentMirror => cm}
-import scala.reflect.runtime.{universe => ru}
 
 object TypeInfoRuntime {
-  val runtime = new TypeInfoRuntime(cm)
+  val runtime = new TypeInfoRuntime(scala.reflect.runtime.currentMirror)
 
   def shapeOf(clz: Class[_], matchEmbeddable: Boolean = false) = {
     val (tp, name) = getTypeAndSymbolName(clz)
@@ -32,17 +30,17 @@ object TypeInfoRuntime {
 
   def getRegisteredFieldType(clz: Class[_], fieldName: String) = {
     val tp = getType(clz)
-    val memberSymbol = tp.decl(ru.TermName(fieldName))
+    val memberSymbol = tp.decl(scala.reflect.runtime.universe.TermName(fieldName))
     runtime.getType(memberSymbol)
   }
 
   private def getTypeAndSymbolName(clz: Class[_]) = {
-    val classSymbol = cm.classSymbol(clz)
+    val classSymbol = scala.reflect.runtime.currentMirror.classSymbol(clz)
     (classSymbol.selfType, classSymbol.fullName)
   }
 
   private def getType(clz: Class[_]) = {
-    val classSymbol = cm.classSymbol(clz)
+    val classSymbol = scala.reflect.runtime.currentMirror.classSymbol(clz)
     classSymbol.selfType
   }
 }
@@ -51,13 +49,13 @@ class TypeInfoRuntime(val mirror: JavaUniverse#Mirror) extends VersioningUtilsBa
   type U = mirror.universe.type
   val u = mirror.universe
 
-  def getType(symbol: ru.Symbol) = symbol.typeSignature.asInstanceOf[u.Type].fieldType
+  def getType(symbol: scala.reflect.runtime.universe.Symbol) = symbol.typeSignature.asInstanceOf[u.Type].fieldType
 
   object TypeInfo {
     val invalidTypesMsg = "Valid types are concrete entity/event/embeddable case classes."
     val invalidTypeMsg = "Valid types are concrete entity/event types."
 
-    def apply(tp: ru.Type, className: String, matchEmbeddable: Boolean = false): TypeInfo = {
+    def apply(tp: scala.reflect.runtime.universe.Type, className: String, matchEmbeddable: Boolean = false): TypeInfo = {
       val tpe = tp.asInstanceOf[u.Type]
       createTypeInfo(tpe, className, matchEmbeddable)
     }

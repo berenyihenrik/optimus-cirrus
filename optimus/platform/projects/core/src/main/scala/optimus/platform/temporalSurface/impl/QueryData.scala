@@ -11,6 +11,7 @@
  */
 package optimus.platform.temporalSurface.impl
 
+import optimus.core.NodeAPI
 import optimus.graph.NodeFuture
 import optimus.platform._
 import optimus.platform.annotations.nodeSync
@@ -75,7 +76,8 @@ private[temporalSurface] trait EntityQueryData {
       context: List[TemporalContext],
       temporalitySource: LeafTemporalSurface,
       fn: NodeFunction1[ItemKey, Option[(MatchAssignment, Option[ItemData])]],
-      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[EntityQueryData]
+      tsProf: Option[TemporalSurfaceProfilingData]): NodeFuture[EntityQueryData] =
+    NodeAPI.queuedNodeOf(assignIndividual(source, context, temporalitySource, fn, tsProf))
 
   def withCompletion(otherOp: TemporalSurfaceQuery)(
       newAssignmentId: Int,

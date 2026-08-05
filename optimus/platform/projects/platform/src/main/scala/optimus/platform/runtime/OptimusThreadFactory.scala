@@ -11,8 +11,9 @@
  */
 package optimus.platform.runtime
 
-import optimus.platform.{EvaluationContext, UntweakedScenarioState}
 import optimus.graph.Scheduler
+import optimus.platform.EvaluationContext
+import optimus.platform.UntweakedScenarioState
 
 import java.util.concurrent.ThreadFactory
 

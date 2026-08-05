@@ -26,7 +26,7 @@ import optimus.platform.util.Log
 import scala.collection.immutable.ArraySeq
 import scala.collection.mutable
 
-@entity class WorkspaceSourceRoot(val path: Path) extends ReactiveDirectory {
+@entity class WorkspaceSourceRoot(val path: Path) extends ReactiveDirectory with Log {
   import WorkspaceSourceRoot._
 
   @node def obtFiles: Seq[FileAsset] = configFilesByExtension("obt")
@@ -53,7 +53,7 @@ import scala.collection.mutable
 
 object WorkspaceSourceRoot extends Log {
 
-  def apply(d: Directory): WorkspaceSourceRoot = WorkspaceSourceRoot(d.path)
+  def apply(d: Directory): WorkspaceSourceRoot = new WorkspaceSourceRoot(d.path)
 
   private[buildtool] val isConfigFile: PathFilter =
     Directory.fileExtensionPredicate("conf")

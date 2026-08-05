@@ -107,7 +107,7 @@ import scala.collection.mutable
 
     builder.result().reverse ++ messages
   }
-  distinctArtifacts_info.setCacheable(false)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }
 
 @entity private[buildtool] class UpstreamArtifacts(

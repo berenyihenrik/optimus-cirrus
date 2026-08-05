@@ -44,7 +44,7 @@ class ScalaResolver(
     val resolution = dependencyResolver.resolveDependencies(DependencyDefinitions(requiredJars, Nil))
     val resolvedArtifacts = resolution.resolvedClassFileArtifacts
     if (resolution.messages.nonEmpty) throw new Exception(resolution.messages.mkString("\n"))
-    resolvedArtifacts.apar.map(dependencyCopier.atomicallyDepCopyExternalClassFileArtifactsIfMissing)
+    resolvedArtifacts.map(a => dependencyCopier.atomicallyDepCopyExternalClassFileArtifactsIfMissing(a))
   }
 
   @node def scalaVersionConfig: ScalaVersionConfig =

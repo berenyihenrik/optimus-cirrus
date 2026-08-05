@@ -25,7 +25,7 @@ import scala.xml.parsing.NoBindingFactoryAdapter
 // same as optimus.platform.util.xml.XmlLoader
 object XmlLoader extends XMLLoader[Elem] {
   override def adapter: FactoryAdapter = new NoBindingFactoryAdapter() {
-    override def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
+    def comment(ch: Array[Char], start: Int, length: Int): Unit = ()
   }
 
   @nowarn("msg=10500 scala.xml.XML")

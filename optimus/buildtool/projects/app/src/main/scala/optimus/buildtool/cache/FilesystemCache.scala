@@ -104,5 +104,5 @@ import optimus.platform._
 
 object FilesystemCache {
   def apply(pathBuilder: CompilePathBuilder, incrementalMode: IncrementalMode): SimpleArtifactCache[FileSystemStore] =
-    SimpleArtifactCache(FileSystemStore(pathBuilder, incrementalMode))
+    new SimpleArtifactCache(new FileSystemStore(pathBuilder, incrementalMode))
 }

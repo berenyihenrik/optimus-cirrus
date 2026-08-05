@@ -20,6 +20,7 @@ import optimus.buildtool.utils.OptimusBuildToolProperties
 import optimus.core.needsPluginAlwaysAutoAsyncArgs
 import optimus.platform._
 import optimus.platform.annotations.alwaysAutoAsyncArgs
+import optimus.platform.util.Log
 import org.slf4j.LoggerFactory.getLogger
 
 import java.nio.file.Files
@@ -99,7 +100,7 @@ trait HasArtifactStore {
   def store: ArtifactStore
 }
 
-@entity trait ArtifactCacheBase extends ArtifactCache with HasArtifactStore {
+@entity trait ArtifactCacheBase extends ArtifactCache with HasArtifactStore with Log {
 
   protected def cacheMode: CacheMode
   protected def ignoreErroneousArtifacts: Boolean
@@ -152,12 +153,11 @@ trait HasArtifactStore {
 }
 
 object ArtifactCacheBase {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // Ensure that we get consistent results from the cache - among other things this helps protect against
   // "Multiple (2) artifacts for key xxx" errors due to non-RT compilers like AsyncWebCompiler (since in
   // some cases we can get a cache miss initially causing compilation, and then a remote cache hit later
   // for the same key).
-  getOrCompute$NF.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }
 
 @entity class SimpleArtifactCache[+A <: ArtifactStore](

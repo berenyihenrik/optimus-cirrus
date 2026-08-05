@@ -15,6 +15,7 @@ import optimus.stratosphere.bootstrap.StratosphereException
 import optimus.stratosphere.common.PlatformSpecific
 import optimus.stratosphere.config.AutoDetect
 import optimus.stratosphere.config.StratoWorkspace
+import optimus.scala212.DefaultSeq._
 import org.apache.commons.io.FileUtils
 
 import java.nio.file.FileSystems

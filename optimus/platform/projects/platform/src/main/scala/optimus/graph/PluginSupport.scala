@@ -11,6 +11,7 @@
  */
 package optimus.graph
 
+import optimus.core.NodeAPI
 import optimus.entity.IndexInfo
 import optimus.platform.DAL.resolver
 import optimus.platform._
@@ -140,7 +141,10 @@ object PluginSupport {
 
     private def makeSerializedKeys(fieldValues: Seq[(String, Any)]): Seq[SerializedKey] = {
       if (isExpandedIndex) {
-        val (fieldName, fieldValue) = fieldValues.single
+        val (fieldName, fieldValue) = fieldValues match {
+          case Seq(single) => single
+          case other       => throw new IllegalArgumentException(s"Expected one expanded index field, found ${other.size}")
+        }
         ProtoSerialization
           .distinctBy(fieldValue.asInstanceOf[Iterable[Any]].iterator, identity[Any])
           .map(e => SerializedKey(storableClass.getName, Seq(fieldName -> e), unique, indexed, queryByEref))
@@ -277,7 +281,7 @@ object PluginSupport {
     this: InferredMetaKeyBase[A, K] =>
     override final def queryable = true
     @nodeSync def find(k: K): Iterable[A] = findEventsByIndexAtNow(makeKey(k))
-    def find$queued(k: K): NodeFuture[Iterable[A]] = queuedNodeOf(findEventsByIndexAtNow(makeKey(k)))
+    def find$queued(k: K): NodeFuture[Iterable[A]] = NodeAPI.queuedNodeOf(findEventsByIndexAtNow(makeKey(k)))
   }
 
   trait EntityGetOps[A <: Entity, K] extends EntityGetImpl[A, K] {
@@ -671,35 +675,35 @@ object PluginSupport {
   def genReifiedLambda[T](f: T): LambdaElement = macro PluginSupport.genReifiedLambdaMacro[T]
 
   @node final def getEntityByKeyAtNow[E <: Entity](key: Key[E]): E = {
-    DAL.resolver.findEntity(key, loadContext)
+    DAL.resolver.findEntity(key, DalAPI.loadContext)
   }
 
   @node final def getEntityByKeyAtNowOption[E <: Entity](key: Key[E]): Option[E] = {
-    DAL.resolver.findEntityOption(key, loadContext)
+    DAL.resolver.findEntityOption(key, DalAPI.loadContext)
   }
 
   @node final def getEventByKeyAtNow[E <: BusinessEvent](key: Key[E]): E = {
-    DAL.resolver.findEvent(key, loadContext)
+    DAL.resolver.findEvent(key, DalAPI.loadContext)
   }
 
   @node final def getEventByKeyAtNowOption[E <: BusinessEvent](key: Key[E]): Option[E] = {
-    DAL.resolver.findEventOption(key, loadContext)
+    DAL.resolver.findEventOption(key, DalAPI.loadContext)
   }
 
   @node final def findEntitiesByIndexAtNow[E <: Entity](key: Key[E]) = {
-    DAL.resolver.findByIndex(key, loadContext)
+    DAL.resolver.findByIndex(key, DalAPI.loadContext)
   }
 
   @node final def findEntitiesInRangeAtNow[E <: Entity](key: Key[E], fromTemporalContext: TemporalContext) = {
-    DAL.resolver.findByIndexInRange(key, fromTemporalContext, loadContext)
+    DAL.resolver.findByIndexInRange(key, fromTemporalContext, DalAPI.loadContext)
   }
 
   @node final def findEntitiesByIndexWithErefAtNow[E <: Entity](key: Key[E], erefs: Iterable[EntityReference]) = {
-    DAL.resolver.findByIndexWithEref(key, erefs, loadContext)
+    DAL.resolver.findByIndexWithEref(key, erefs, DalAPI.loadContext)
   }
 
   @node final def findEventsByIndexAtNow[E <: BusinessEvent](key: Key[E]) = {
-    DAL.resolver.findEventsByIndex(key, loadContext)
+    DAL.resolver.findEventsByIndex(key, DalAPI.loadContext)
   }
 
   final def disabledConstructorDefaultValues(name: String) =
@@ -826,15 +830,15 @@ trait IndexFindImpl[E <: Entity, R] {
   def findEntitledOnly(key: Any): Iterable[E] = macro IndexPropertyInfoMacro.findImpl[E, R]
 
   @nodeSync def $findByPropType(key: R, entitledOnly: Boolean): Iterable[E] =
-    DAL.resolver.findByIndex(makeKey(key), loadContext, None, entitledOnly)
+    DAL.resolver.findByIndex(makeKey(key), DalAPI.loadContext, None, entitledOnly)
   def $findByPropType$queued(key: R, entitledOnly: Boolean): NodeFuture[Iterable[E]] =
-    queuedNodeOf(DAL.resolver.findByIndex(makeKey(key), loadContext, None, entitledOnly))
+    NodeAPI.queuedNodeOf(DAL.resolver.findByIndex(makeKey(key), DalAPI.loadContext, None, entitledOnly))
 
   @nodeSync
   def findInRange(key: R, fromTemporalContext: TemporalContext): Iterable[VersionHolder[E]] =
-    DAL.resolver.findByIndexInRange(makeKey(key), fromTemporalContext, loadContext)
+    DAL.resolver.findByIndexInRange(makeKey(key), fromTemporalContext, DalAPI.loadContext)
   def findInRange$queued(key: R, fromTemporalContext: TemporalContext): NodeFuture[Iterable[VersionHolder[E]]] =
-    queuedNodeOf(DAL.resolver.findByIndexInRange(makeKey(key), fromTemporalContext, loadContext))
+    NodeAPI.queuedNodeOf(DAL.resolver.findByIndexInRange(makeKey(key), fromTemporalContext, DalAPI.loadContext))
 }
 
 // These are generated for non-@node @index val entity properties.
@@ -859,16 +863,16 @@ trait EntityGetImpl[E <: Entity, R] {
   def indexInfo: IndexInfo[E, R]
 
   @nodeSync def get(k: R): E = getEntityByKeyAtNow(makeKey(k))
-  def get$queued(k: R): NodeFuture[E] = queuedNodeOf(getEntityByKeyAtNow(makeKey(k)))
+  def get$queued(k: R): NodeFuture[E] = NodeAPI.queuedNodeOf(getEntityByKeyAtNow(makeKey(k)))
 
   @nodeSync def getOption(k: R): Option[E] = getEntityByKeyAtNowOption(makeKey(k))
-  def getOption$queued(k: R): NodeFuture[Option[E]] = queuedNodeOf(getEntityByKeyAtNowOption(makeKey(k)))
+  def getOption$queued(k: R): NodeFuture[Option[E]] = NodeAPI.queuedNodeOf(getEntityByKeyAtNowOption(makeKey(k)))
 
   @node def enumerate(): Iterable[SortedPropertyValues] = {
     val resolver = EvaluationContext.entityResolver.asInstanceOf[EntityResolverReadImpl]
     val dsiQt =
       QueryTemporalityFinder.findQueryTemporality(
-        loadContext,
+        DalAPI.loadContext,
         QueryByClass(resolver.dataAccess, indexInfo.storableClass))
     val qt = QueryTemporality.At(dsiQt.validTime, dsiQt.txTime)
     resolver.enumerateKeysWithRtt(indexInfo, qt, qt.txTime)
@@ -933,9 +937,9 @@ final class EventIndexPropertyInfo[E <: BusinessEvent, R](
   def findEntitledOnly(key: Any): Iterable[E] = macro EventIndexPropertyInfoMacro.findImpl[E, R]
 
   @nodeSync def $findByPropType(key: PropType, entitledOnly: Boolean): Iterable[E] =
-    DAL.resolver.findEventsByIndex(makeKey(key), loadContext, entitledOnly)
+    DAL.resolver.findEventsByIndex(makeKey(key), DalAPI.loadContext, entitledOnly)
   def $findByPropType$queued(key: PropType, entitledOnly: Boolean): NodeFuture[Iterable[E]] =
-    queuedNodeOf(DAL.resolver.findEventsByIndex(makeKey(key), loadContext, entitledOnly))
+    NodeAPI.queuedNodeOf(DAL.resolver.findEventsByIndex(makeKey(key), DalAPI.loadContext, entitledOnly))
 }
 
 final class EventUniqueIndexPropertyInfo[E <: BusinessEvent, R](
@@ -945,10 +949,10 @@ final class EventUniqueIndexPropertyInfo[E <: BusinessEvent, R](
     extends BaseIndexPropertyInfo[E, R](name, flags, annotations) {
   @nodeSync
   def get(key: PropType): E = PluginSupport.getEventByKeyAtNow[E](makeKey(key))
-  def get$queued(key: PropType): NodeFuture[E] = queuedNodeOf(PluginSupport.getEventByKeyAtNow[E](makeKey(key)))
+  def get$queued(key: PropType): NodeFuture[E] = NodeAPI.queuedNodeOf(PluginSupport.getEventByKeyAtNow[E](makeKey(key)))
   @nodeSync def getOption(key: PropType): Option[E] = PluginSupport.getEventByKeyAtNowOption[E](makeKey(key))
   def getOption$queued(key: PropType): NodeFuture[Option[E]] =
-    queuedNodeOf(PluginSupport.getEventByKeyAtNowOption[E](makeKey(key)))
+    NodeAPI.queuedNodeOf(PluginSupport.getEventByKeyAtNowOption[E](makeKey(key)))
 }
 
 final class Child2ParentReallyNontweakablePropertyInfo[E <: Entity, R](
@@ -961,11 +965,11 @@ final class Child2ParentReallyNontweakablePropertyInfo[E <: Entity, R](
   def find(lookupSrc: Entity, temporalContext: TemporalContext): Iterable[E] =
     resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag)
   def find$queued(lookupSrc: Entity, temporalContext: TemporalContext): NodeFuture[Iterable[E]] =
-    queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
+    NodeAPI.queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
 
   @nodeSync
   def find(lookupSrc: Entity): Iterable[E] = resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag)
-  def find$queued(lookupSrc: Entity): NodeFuture[Iterable[E]] = queuedNodeOf(
+  def find$queued(lookupSrc: Entity): NodeFuture[Iterable[E]] = NodeAPI.queuedNodeOf(
     resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag))
 
   override def isChildToParent: Boolean = true
@@ -981,12 +985,12 @@ final class Child2ParentPropertyInfo0[E <: Entity, R](
   def find(lookupSrc: Entity, temporalContext: TemporalContext): Iterable[E] =
     resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag)
   def find$queued(lookupSrc: Entity, temporalContext: TemporalContext): NodeFuture[Iterable[E]] =
-    queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
+    NodeAPI.queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
 
   @nodeSync
   def find(lookupSrc: Entity): Iterable[E] = resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag)
   def find$queued(lookupSrc: Entity): NodeFuture[Iterable[E]] =
-    queuedNodeOf(resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag))
+    NodeAPI.queuedNodeOf(resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag))
 
   override def isChildToParent: Boolean = true
 }
@@ -1001,11 +1005,11 @@ final class Child2ParentTwkPropertyInfo0[E <: Entity, R](
   def find(lookupSrc: Entity, temporalContext: TemporalContext): Iterable[E] =
     resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag)
   def find$queued(lookupSrc: Entity, temporalContext: TemporalContext): NodeFuture[Iterable[E]] =
-    queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
+    NodeAPI.queuedNodeOf(resolver.getLinkedEntities[E](lookupSrc, name, temporalContext)(entityClassTag))
 
   @nodeSync
   def find(lookupSrc: Entity): Iterable[E] = resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag)
-  def find$queued(lookupSrc: Entity): NodeFuture[Iterable[E]] = queuedNodeOf(
+  def find$queued(lookupSrc: Entity): NodeFuture[Iterable[E]] = NodeAPI.queuedNodeOf(
     resolver.getLinkedEntities2[E](lookupSrc, name)(entityClassTag))
 
   override def isChildToParent: Boolean = true

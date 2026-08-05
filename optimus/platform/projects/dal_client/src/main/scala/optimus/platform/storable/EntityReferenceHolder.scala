@@ -125,7 +125,7 @@ sealed trait VersionInfo {
 }
 
 object EntityReferenceHolder {
-  @deprecating(suggestion = "only for specific tests - discuss with the graph team if you need to use this")
+  @deprecating("only for specific tests - discuss with the graph team if you need to use this")
   def forTest[T <: Entity](bytes: Array[Byte], tc: TemporalContext, clazz: Class[T]): EntityReferenceHolder[T] = {
     new EntityReferenceHolder[T](EntityReference(bytes), tc, None).withTypeInfo(clazz, false)
   }

@@ -32,7 +32,7 @@ import scala.collection.immutable.{IndexedSeq, Seq}
   }
 
   @node private def osCompilation(osSources: CppCompilationSources): CppOsScopedCompilation =
-    CppOsScopedCompilation(scope, osSources, compiler, cppFallback)
+    new CppOsScopedCompilation(scope, osSources, compiler, cppFallback)
 
 }
 

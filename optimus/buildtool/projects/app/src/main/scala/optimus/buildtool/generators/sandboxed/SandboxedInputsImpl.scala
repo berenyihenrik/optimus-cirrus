@@ -82,7 +82,7 @@ import scala.collection.immutable.SortedMap
       )
     val (newExternalContent, newExternalFingerprint) =
       SandboxedInputsImpl.externalContent(fileType, externalFolders, sourcePredicate, fingerprintTypeSuffix, allowEmpty)
-    SandboxedInputsImpl(
+    new SandboxedInputsImpl(
       sandboxFactory,
       workspaceSourceRoot,
       generatorId,
@@ -107,7 +107,7 @@ import scala.collection.immutable.SortedMap
     scope.hasher.hashFingerprint(fullFingerprint, ArtifactType.GenerationFingerprint, Some(generatorId))
   }
 
-  override def toFiles: SandboxedFiles = SandboxedFilesImpl(
+  override def toFiles: SandboxedFiles = new SandboxedFilesImpl(
     sandboxFactory,
     workspaceSourceRoot,
     generatorId,
@@ -139,7 +139,7 @@ object SandboxedInputsImpl {
       this.externalContent(Template, externalFolders, sourcePredicate, "", allowEmpty = true)
     val fingerprint = internalFingerprint ++ externalFingerprint
 
-    SandboxedInputsImpl(
+    new SandboxedInputsImpl(
       sandboxFactory,
       workspaceSourceRoot,
       generatorId,

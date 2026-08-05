@@ -12,7 +12,6 @@
 package optimus.platform.util
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import com.github.benmanes.caffeine.cache.{Cache => CCache}
 import com.sun.management.GarbageCollectionNotificationInfo
 import optimus.breadcrumbs.Breadcrumbs
 import optimus.breadcrumbs.ChainedID
@@ -59,8 +58,8 @@ class NativePointerManager extends Log {
     final override def onRelease(): Unit = dispose(ptr)
   }
 
-  private val lrus = mutable.WeakHashMap.empty[CCache[_, _], Int]
-  def addLRU(lru: CCache[_, _]): Unit = this.synchronized {
+  private val lrus = mutable.WeakHashMap.empty[com.github.benmanes.caffeine.cache.Cache[_, _], Int]
+  def addLRU(lru: com.github.benmanes.caffeine.cache.Cache[_, _]): Unit = this.synchronized {
     lrus += lru -> 1
   }
 
@@ -157,7 +156,7 @@ class NativePointerManager extends Log {
   abstract class Interner[K <: AnyRef, V <: AnyRef](size: Int = 100 * 1000, expire: Duration = Duration.ZERO) {
 
     // Note that caffeine caches are not precisely LRU, but close enough.
-    private val lru: CCache[K, V] = Caffeine
+    private val lru: com.github.benmanes.caffeine.cache.Cache[K, V] = Caffeine
       .newBuilder()
       .maximumSize(size)
       .applyIf(expire != Duration.ZERO)(_.expireAfterAccess(expire))

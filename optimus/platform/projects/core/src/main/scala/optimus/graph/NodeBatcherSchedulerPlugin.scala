@@ -12,6 +12,7 @@
 package optimus.graph
 
 import optimus.core.MonitoringBreadcrumbs
+import optimus.core.NodeAPI
 import optimus.dist.DistPluginTags.GroupingNodeBatcherSchedulerPluginTag
 import optimus.observability._
 import optimus.platform.PluginHelpers.toNode
@@ -732,8 +733,8 @@ abstract class GroupingNodeBatcherSchedulerPlugin[T, NodeT <: CompletableNode[T]
 
   @nodeSync
   def run(grpKey: GroupKeyT, inputs: Seq[NodeT]): Seq[T]
-  def run$newNode(grpKey: GroupKeyT, inputs: Seq[NodeT]): Node[Seq[T]]
-  def run$queued(grpKey: GroupKeyT, inputs: Seq[NodeT]): NodeFuture[Seq[T]]
+  def run$newNode(grpKey: GroupKeyT, inputs: Seq[NodeT]): Node[Seq[T]] = NodeAPI.nodeOf(run(grpKey, inputs))
+  def run$queued(grpKey: GroupKeyT, inputs: Seq[NodeT]): NodeFuture[Seq[T]] = NodeAPI.queuedNodeOf(run(grpKey, inputs))
 
   override final protected def run(
       ec: OGSchedulerContext,

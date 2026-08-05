@@ -106,6 +106,8 @@ object ImmutableArray {
       factory: ImmutableArray.type
   ): Factory[T, ImmutableArray[T]] = new ImmutableArrayFactory[T]
 
+  def factory[T: ClassTag]: Factory[T, ImmutableArray[T]] = new ImmutableArrayFactory[T]
+
   class ImmutableArrayFactory[A: ClassTag] extends Factory[A, ImmutableArray[A]] {
     override def fromSpecific(it: IterableOnce[A]): ImmutableArray[A] = ImmutableArray.wrapped(Array.from(it))
     override def newBuilder: mutable.Builder[A, ImmutableArray[A]] = new mutable.Builder[A, ImmutableArray[A]] {

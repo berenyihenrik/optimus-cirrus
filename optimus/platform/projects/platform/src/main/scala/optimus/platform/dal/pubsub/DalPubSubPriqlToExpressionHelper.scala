@@ -12,8 +12,8 @@
 package optimus.platform.dal.pubsub
 
 import optimus.dsi.pubsub.Subscription
-import optimus.platform.storable.{Entity => DALEntity}
 import optimus.platform._
+import optimus.platform.storable.{Entity => StorableEntity}
 import optimus.platform.dsi.bitemporal.DSIQueryTemporality
 import optimus.platform.dsi.expressions._
 import optimus.platform.relational.ElementLocator
@@ -28,13 +28,13 @@ object DalPubSubPriqlToExpressionHelper {
 
   private val tc = TemporalContext(TimeInterval.Infinity, TimeInterval.Infinity)
 
-  def buildExpression[T <: DALEntity](q: Query[T]): Expression = buildExpressionAndEntitledOnly(q)._1
+  def buildExpression[T <: StorableEntity](q: Query[T]): Expression = buildExpressionAndEntitledOnly(q)._1
 
   /**
    * Resolved Expression / ClientFunction / EntitledOnly properties from PriQL query.
    * @return (Expression, ClientFunction (Filter predicate), EntitledOnly)
    */
-  def buildExpressionAndEntitledOnly[T <: DALEntity](
+  def buildExpressionAndEntitledOnly[T <: StorableEntity](
       q: Query[T]
   ): (Expression, Option[NodeFunction1[Any, Boolean]], Boolean) = {
     val List(dp: DALProvider) = ElementLocator.locate(q.element, e => e.isInstanceOf[DALProvider])
@@ -50,7 +50,7 @@ object DalPubSubPriqlToExpressionHelper {
     // loadContext of that entity and the temporalContext of the expression to be same.
     val tctx = if (EvaluationContext.isInitialised) loadContext else tc
     val select = AsyncValueEvaluator.evaluate(pubSubExecutionProvider.expression).asInstanceOf[Select]
-    val entity = select.from.asInstanceOf[Entity]
+    val entity = select.from.asInstanceOf[optimus.platform.dsi.expressions.Entity]
     (
       ConstFormatter.format(
         select.copy(
@@ -72,7 +72,7 @@ object DalPubSubPriqlToExpressionHelper {
    *   final entitled only state. This is optional, and by default the PriQL query's entitledOnly state is used as
    *   Subscription's entitledOnly state.
    */
-  def toSubscription[T <: DALEntity](
+  def toSubscription[T <: StorableEntity](
       query: Query[T],
       includeSow: Boolean = false,
       entitledOnly: Boolean => Boolean = x => x

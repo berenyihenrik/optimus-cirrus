@@ -26,12 +26,13 @@ import optimus.buildtool.utils.CompilePathBuilder
 import optimus.dht.client.api.DHTClientBuilder
 import optimus.dht.client.api.registry.StaticRegistryObserver
 import optimus.platform._
+import optimus.platform.util.Log
 
 @entity class RemoteCacheProvider(
     cmdLine: RemoteCacheProvider.CacheCmdLine,
     defaultVersion: String,
     pathBuilder: CompilePathBuilder
-) {
+) extends Log {
   import RemoteCacheProvider._
   private def isEnabled(): Boolean =
     cmdLine.dhtRemoteStore != OptimusBuildToolCmdLineT.NoneArg
@@ -65,17 +66,17 @@ import optimus.platform._
     val forcedReadThroughStores: Set[DHTStore] = cmdLine.crossRegionReadThroughDHTLocations.apar
       .withFilter(!_.equalsIgnoreCase(NoneArg))
       .map { location =>
-        DHTStore(pathBuilder, DHTStore.zkClusterType(location), version, cacheMode, DHTStore.ZkBuilder(location))
+        new DHTStore(pathBuilder, DHTStore.zkClusterType(location), version, cacheMode, DHTStore.ZkBuilder(location))
       }
       .toSet
     if (forcedReadThroughStores.nonEmpty) {
-      RemoteReadThroughTriggeringArtifactCache(
+      new RemoteReadThroughTriggeringArtifactCache(
         store,
         forcedReadThroughStores,
         cmdLine.crossRegionDHTSizeThreshold.bytes,
         cacheMode)
     } else {
-      SimpleArtifactCache(store, cacheMode)
+      new SimpleArtifactCache(store, cacheMode)
     }
   }
 
@@ -102,7 +103,7 @@ import optimus.platform._
           }
           .getOrElse(DHTStore.ZkBuilder(dht)) // custom ZK path
 
-        DHTStore(pathBuilder, clusterType, version, cacheMode, clientBuilder)
+        new DHTStore(pathBuilder, clusterType, version, cacheMode, clientBuilder)
 
     }
     getCrossRegionPopulatingCache(store, cacheMode, version)
@@ -115,5 +116,5 @@ object RemoteCacheProvider {
     SimpleArtifactCache[WriteableArtifactStore]
   type CacheCmdLine = RemoteStoreCmdLine
   // making sure we keep the remote caches internal information around to decide if we can write root locators
-  `getCache`.setCustomCache(NodeCaching.reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

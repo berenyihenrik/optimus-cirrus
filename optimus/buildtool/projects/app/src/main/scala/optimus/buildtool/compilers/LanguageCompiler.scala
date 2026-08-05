@@ -12,7 +12,8 @@
 package optimus.buildtool.compilers
 
 import optimus.platform._
+import optimus.platform.util.Log
 
-@entity trait LanguageCompiler {
+@entity trait LanguageCompiler extends Log {
   @node def fingerprint: Seq[String]
 }

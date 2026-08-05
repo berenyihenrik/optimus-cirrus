@@ -77,6 +77,7 @@ trait BaseInstaller { this: PostBuilder with Log =>
 
     internalArtifacts
       .groupBy(_._1.scopeId)
+      .toIndexedSeq
       .apar
       .map { case (scopeId, artifactsForScope) =>
         def collectJarsPerType[T <: ArtifactType: ClassTag]: Seq[JarAsset] =

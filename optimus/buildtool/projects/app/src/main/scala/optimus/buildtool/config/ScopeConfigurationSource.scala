@@ -16,6 +16,7 @@ import optimus.buildtool.format.Bundle
 import optimus.buildtool.format.Module
 import optimus.buildtool.format.PostInstallApp
 import optimus.platform._
+import optimus.platform.util.Log
 
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -62,7 +63,7 @@ object ScopeConfigurationSourceBase {
   }
 }
 
-@entity private[buildtool] trait ScopeConfigurationSourceBase extends ScopeConfigurationSource {
+@entity private[buildtool] trait ScopeConfigurationSourceBase extends ScopeConfigurationSource with Log {
 
   @node override def scope(id: String): ScopeId = id match {
     case ScopeIdString(scopeId) if compilationScopeIds.contains(scopeId) =>

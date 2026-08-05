@@ -40,6 +40,7 @@ import optimus.buildtool.utils.SandboxFactory
 import optimus.buildtool.utils.Utils
 import optimus.exceptions.RTException
 import optimus.platform._
+import optimus.platform.util.Log
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -54,7 +55,7 @@ object AsyncPythonCompiler {
   )
 }
 
-@entity trait AsyncPythonCompiler {
+@entity trait AsyncPythonCompiler extends Log {
   @node def artifact(scopeId: ScopeId, inputs: NodeFunction0[Inputs]): Option[PythonArtifact]
 }
 
@@ -156,10 +157,9 @@ object AsyncPythonCompiler {
 }
 
 object AsyncPythonCompilerImpl {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // This is the node through which compilation is initiated. It's very important that we don't lose these from
   // cache (while they are still running at least) because that can result in recompilations of the same scope
   // due to a (potentially large) race between checking if the output artifacts are on disk and actually writing
   // them there after compilation completes.
-  artifact.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

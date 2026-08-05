@@ -40,7 +40,8 @@ final case class PrcResponseWrapper(
     responseProto: PrcSingleKeyResponseProto,
     commandIndices: Seq[Int])
     extends DalServiceResponse {
-  override def results: Seq[ResultProto] = responseProto.getResultsList.asScalaUnsafeImmutable
+  override def results: Seq[ResultProto] =
+    responseProto.getResultsList.asScalaUnsafeImmutable.map(_.asInstanceOf[ResultProto])
   override def establishSessionResult: Option[Dsi.EstablishSessionResultProto] = None
   override def timings: Option[Dsi.TimingsProto] = None
 }

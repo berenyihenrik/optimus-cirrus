@@ -34,7 +34,6 @@ import optimus.buildtool.utils.GitLog
 import optimus.platform._
 import optimus.platform.util.Log
 import optimus.scalacompat.collection._
-import optimus.tools.testplan.model.TestplanField.TestCases
 
 import java.nio.file.Files
 import java.nio.file.Path
@@ -516,7 +515,7 @@ final class TestplanInstaller(
   }
 
   private def validateUniqueTestCaseNames(testplan: TestPlan): Unit = {
-    val testCaseColumn = testplan.headers.indexOf(TestCases.toString)
+    val testCaseColumn = testplan.headers.indexOf("TestCases")
     val duplicateTestNames = testplan.values
       .groupBy(t => t(testCaseColumn))
       .collect { case (name, rows) if rows.size > 1 => name }

@@ -12,14 +12,12 @@
 package optimus.platform.relational.reactive
 
 import optimus.entity.ClassEntityInfo
+import optimus.platform.relational.tree.BinaryExpressionElement
+import optimus.platform.relational.tree.BinaryExpressionType
 import optimus.platform.relational.tree.FuncElement
-import optimus.platform.relational.tree.{
-  BinaryExpressionElement,
-  BinaryExpressionType,
-  MemberElement,
-  MultiRelationElement,
-  RelationElement
-}
+import optimus.platform.relational.tree.MemberElement
+import optimus.platform.relational.tree.MultiRelationElement
+import optimus.platform.relational.tree.RelationElement
 
 /**
  * for allFilters in a Priql query, we filter out two *mutex* set of filters:

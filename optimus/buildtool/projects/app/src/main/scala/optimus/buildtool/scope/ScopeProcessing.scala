@@ -19,12 +19,13 @@ import optimus.buildtool.processors.ScopeProcessor
 import optimus.buildtool.scope.sources.JavaAndScalaCompilationSources
 import optimus.buildtool.utils.Utils
 import optimus.platform._
+import optimus.platform.util.Log
 
 @entity class ScopeProcessing(
     scope: CompilationScope,
     javaAndScalaSources: JavaAndScalaCompilationSources,
     processors: Map[ProcessorType, ScopeProcessor]
-) {
+) extends Log {
 
   private case class ProcessedResource(location: RelativePath, content: String)
 

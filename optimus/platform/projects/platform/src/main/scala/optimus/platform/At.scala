@@ -16,6 +16,7 @@ import optimus.dsi.partitioning.DefaultPartition
 import optimus.dsi.partitioning.Partition
 import optimus.graph.DiagnosticSettings
 import optimus.graph.NodeTask
+import optimus.graph.NodeTaskInfo
 import optimus.graph.OGSchedulerContext
 import optimus.graph.SchedulerPlugin
 import optimus.graph.diagnostics.gridprofiler.CustomRegressionMetrics
@@ -208,17 +209,38 @@ object At {
   private def mockEnvironment: Boolean = EvaluationContext.env.config.runtimeConfig.env == "mock"
 
   if (dumpAtNowCallStacks && !mockEnvironment) {
-    now_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "now"))
-    nowForType_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "nowForType"))
-    nowContext_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "nowContext"))
+    AtNodeInfoBootstrapCompat.setPlugin(this, "now_info", atTracingPlugin((msg, ex) => log.warn(msg, ex), "now"))
+    AtNodeInfoBootstrapCompat.setPlugin(
+      this,
+      "nowForType_info",
+      atTracingPlugin((msg, ex) => log.warn(msg, ex), "nowForType"))
+    AtNodeInfoBootstrapCompat.setPlugin(
+      this,
+      "nowContext_info",
+      atTracingPlugin((msg, ex) => log.warn(msg, ex), "nowContext"))
   }
 
   private def dumpAtLsqtCallStacks: Boolean =
     DiagnosticSettings.getBoolProperty("optimus.platform.diagnostics.dumpAtLsqtCallStacks", false)
 
   if (dumpAtLsqtCallStacks && !mockEnvironment) {
-    lsqt_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqt"))
-    lsqtForType_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqtForType"))
-    lsqtContext_info.setPlugin(atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqtContext"))
+    AtNodeInfoBootstrapCompat.setPlugin(this, "lsqt_info", atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqt"))
+    AtNodeInfoBootstrapCompat.setPlugin(
+      this,
+      "lsqtForType_info",
+      atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqtForType"))
+    AtNodeInfoBootstrapCompat.setPlugin(
+      this,
+      "lsqtContext_info",
+      atTracingPlugin((msg, ex) => log.warn(msg, ex), "lsqtContext"))
   }
+}
+
+private object AtNodeInfoBootstrapCompat {
+  def setPlugin(owner: AnyRef, name: String, plugin: SchedulerPlugin): Unit =
+    nodeInfo(owner, name).foreach(_.setPlugin(plugin))
+
+  private def nodeInfo(owner: AnyRef, name: String): Option[NodeTaskInfo] =
+    try Option(owner.getClass.getMethod(name).invoke(owner).asInstanceOf[NodeTaskInfo])
+    catch { case _: NoSuchMethodException => None }
 }

@@ -11,6 +11,7 @@
  */
 package optimus.stratosphere.history
 import com.typesafe.config.Config
+import optimus.scala212.DefaultSeq._
 import optimus.stratosphere.bootstrap.StratosphereException
 import optimus.stratosphere.config.StratoWorkspaceCommon
 import optimus.stratosphere.history.HistoryStitch.failedFetchMessage
@@ -33,7 +34,7 @@ final case class MergeConfig(name: String, replacements: Seq[Replacement], requi
 }
 object MergeConfig {
   def fromConfig(config: Config): MergeConfig = {
-    val replacements = config.getConfigList("replacements").asScalaUnsafeImmutable.map(Replacement.fromConfig)
+    val replacements = config.getConfigList("replacements").asScalaUnsafeImmutable.map(Replacement.fromConfig _)
     val requires =
       if (config.hasPath("requires"))
         config.getStringList("requires").asScala.toSeq

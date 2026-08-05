@@ -171,11 +171,9 @@ private[sources] final case class HashedRunconfSources(
 ) extends HashedSources
 
 object RunconfCompilationSources {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // since hashedSources holds the source files and the hash, it's important that it's frozen for the duration of a
   // compilation (so that we're sure what we hashed is what we compiled)
-  hashedSources.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   val globalAppScriptsFolderName: String = "config/appscripts"
   val localAppScriptsFolderName: String = "appscripts"
@@ -273,12 +271,12 @@ object RunconfCompilationSources {
 
     val allSourceSubstitutions =
       // Excludes hardcoded obt substitution from the workspace
-      sourceFileContent._2.apar
+      sourceFileContent._2.iterator
         .collect {
           case (n, c) if n.suffix == RunConfFile.extension =>
             substitutions.sourceSubstitutions(n, c.utf8ContentAsString)
         }
-        .to(Vector)
+        .toVector
         .flatten
 
     val allBlockedSubstitutions =

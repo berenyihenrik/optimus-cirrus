@@ -20,6 +20,7 @@ import optimus.buildtool.files.Directory
 import optimus.buildtool.utils.FileDiff
 import optimus.buildtool.utils.OsUtils
 import optimus.platform._
+import optimus.platform.util.Log
 
 final case class ScopeArgs(
     scopesToBuild: Set[String],
@@ -50,7 +51,7 @@ object ScopeArgs {
     scopeConfigSource: ScopeConfigurationSource with DockerConfigurationSupport,
     workspaceSourceRoot: Directory,
     installDir: Directory
-) {
+) extends Log {
 
   @node private[buildtool] def scopesToInclude: Set[ScopeId] = {
     if (args.scopesToBuild == Set(NoneArg))
@@ -117,6 +118,6 @@ object ScopeArgs {
   @node private[buildtool] def warScopes = args.warScopes.apar.flatMap(scopeConfigSource.resolveScopes)
 
   def withIncludedScopes(includedScopes: Set[String]): ScopeSelector =
-    ScopeSelector(args.copy(scopesToBuild = includedScopes), scopeConfigSource, workspaceSourceRoot, installDir)
+    new ScopeSelector(args.copy(scopesToBuild = includedScopes), scopeConfigSource, workspaceSourceRoot, installDir)
 
 }

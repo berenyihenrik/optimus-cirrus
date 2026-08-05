@@ -61,7 +61,6 @@ import optimus.platform._
 }
 
 object SandboxedFilesImpl {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // Ensure that we don't repeatedly recreate the sandbox for a given set of sources
-  internalSandbox.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

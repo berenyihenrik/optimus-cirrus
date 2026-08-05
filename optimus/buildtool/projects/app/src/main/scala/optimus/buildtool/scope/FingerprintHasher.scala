@@ -24,6 +24,7 @@ import optimus.buildtool.utils.CompilePathBuilder
 import optimus.buildtool.utils.Hashing
 import optimus.buildtool.utils.Utils
 import optimus.platform._
+import optimus.platform.util.Log
 
 @entity class FingerprintHasher(
     id: ScopeId,
@@ -31,7 +32,7 @@ import optimus.platform._
     store: ArtifactStore,
     freezeHash: Option[String],
     mischief: Boolean
-) {
+) extends Log {
 
   @node def hashFingerprint(
       fingerprint: Seq[String],

@@ -11,24 +11,25 @@
  */
 package optimus.platform.util
 
-import ch.qos.logback.classic.{Logger => LogbackLogger}
+import ch.qos.logback.classic.Logger
 import ch.qos.logback.core.spi.AppenderAttachable
 import optimus.platform.PackageAliases
 import org.slf4j.LoggerFactory
 
+import optimus.scala212.DefaultSeq._
 import scala.jdk.CollectionConverters._
 
 private[optimus] /*[platform]*/ object LoggingHelper {
   private val toleratedSyncLoggers: Set[String] = Set("com.msdw.dpg.eticket.infra.util.logging.back.C2AsyncAppender")
 
-  def allLoggers: Seq[LogbackLogger] = {
+  def allLoggers: Seq[Logger] = {
     LoggerFactory.getILoggerFactory match {
       case lc: ch.qos.logback.classic.LoggerContext => lc.getLoggerList.asScalaUnsafeImmutable
       case _                                        => Nil // Non-logback logging frameworks are ignored
     }
   }
 
-  def syncLoggers: Seq[LogbackLogger] = allLoggers.filterNot(checkAsyncEnabled)
+  def syncLoggers: Seq[Logger] = allLoggers.filterNot(checkAsyncEnabled)
 
   def checkAsyncEnabled(tree: AppenderAttachable[_]): Boolean = {
     tree.iteratorForAppenders.asScala.forall {
@@ -46,7 +47,7 @@ private[optimus] /*[platform]*/ object LoggingHelper {
     allLoggers.map(l => l.getName -> l.getLevel).foreach {
       case (name, level) if name startsWith oldName =>
         LoggerFactory.getILoggerFactory.getLogger(newName + name.stripPrefix(oldName)) match {
-          case logbackLogger: LogbackLogger => logbackLogger.setLevel(level)
+          case logbackLogger: Logger => logbackLogger.setLevel(level)
           case _                            =>
         }
       case _ =>

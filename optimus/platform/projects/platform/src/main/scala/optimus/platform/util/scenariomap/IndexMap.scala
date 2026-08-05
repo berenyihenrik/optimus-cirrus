@@ -13,6 +13,7 @@ package optimus.platform.util.scenariomap
 
 import optimus.platform._
 import optimus.platform.util.ScenarioMap
+import optimus.platform.util.ScenarioMapNodeInfoBootstrapCompat
 import optimus.platform.util.ScenarioMapView
 import optimus.ui.HandlerStep
 import optimus.ui.Immediately
@@ -49,12 +50,15 @@ import optimus.ui.Immediately
 object IndexMap {
   def from[K, K1, V](source: ScenarioMap[K, V], index: Index[K, K1]): IndexMap[K, K1, V] = {
     index match {
-      case AsyncIndex(by) => IndexMapWithAsyncIndex(source, by)
-      case SyncIndex(by)  => IndexMapWithSyncIndex(source, by)
+      case AsyncIndex(by) => new IndexMapWithAsyncIndex(source, by)
+      case SyncIndex(by)  => new IndexMapWithSyncIndex(source, by)
     }
   }
 
-  IndexMap.get.setCacheable(false)
-  IndexMap.keySet.setCacheable(false)
-  IndexMapWithAsyncIndex.reindex.setCacheable(false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(this, "get", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(this, "keySet", enable = false)
+  ScenarioMapNodeInfoBootstrapCompat.setCacheable(
+    "optimus.platform.util.scenariomap.IndexMapWithAsyncIndex$",
+    "reindex",
+    enable = false)
 }

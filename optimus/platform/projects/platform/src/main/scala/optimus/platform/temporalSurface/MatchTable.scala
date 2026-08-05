@@ -28,7 +28,7 @@ import optimus.platform.util.EntityHierarchyManager
 
 import java.io.ObjectStreamException
 import java.io.Serializable
-import java.{util => ju}
+import java.util
 import scala.collection.mutable
 
 object SerializableMatchTable {
@@ -66,8 +66,8 @@ private[optimus] final class MatchTable private (
     private[optimus] val cantTellClasses: Set[String])
     extends Serializable {
 
-  private[this] val classLookup: ju.HashMap[String, ClassMatchResult] = {
-    val cl = new ju.HashMap[String, ClassMatchResult]()
+  private[this] val classLookup: util.HashMap[String, ClassMatchResult] = {
+    val cl = new util.HashMap[String, ClassMatchResult]()
     alwaysMatchClasses.foreach(cl.put(_, AlwaysMatch))
     cantTellClasses.foreach(cl.put(_, CantTell))
     cl

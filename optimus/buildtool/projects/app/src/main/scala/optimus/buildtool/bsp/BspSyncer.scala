@@ -86,16 +86,16 @@ class BspSyncer(
 
     val structure = structureBuilder.structure
 
-    val (sparseScopesToBuild, sparseInstallers) =
+    val (sparseScopesToBuild, sparseInstallers): (Set[ScopeId], Seq[PostBuilder]) =
       if (buildSparseScopes)
         (structure.scopes.values.flatMap(_.sparseInternalCompileDependencies).toSet, Seq(installerFactory(None)))
-      else (Set.empty[ScopeId], Nil)
-    val (pythonScopesToBuild, pythonInstallers) =
+      else (Set.empty[ScopeId], Seq.empty)
+    val (pythonScopesToBuild, pythonInstallers): (Set[ScopeId], Seq[PostBuilder]) =
       if (structure.pythonEnabled && structure.extractVenvs)
         (
           structure.scopes.filter { case (_, scopeInfo) => scopeInfo.config.pythonConfig.isDefined }.keySet,
           Seq(pythonVenvExtractor))
-      else (Set.empty[ScopeId], Nil)
+      else (Set.empty[ScopeId], Seq.empty)
 
     val scopesToBuild = sparseScopesToBuild ++ pythonScopesToBuild
     val installers = sparseInstallers ++ pythonInstallers

@@ -25,6 +25,7 @@ import optimus.platform.relational.serialization.ClassEntityInfoSerialization
 import optimus.platform.relational.serialization.RelationElementSerialization
 import optimus.platform.storable.EntityCompanionBase
 import optimus.platform.temporalSurface._
+import optimus.scala212.DefaultSeq._
 import scala.jdk.CollectionConverters._
 
 trait TemporalSurfaceMatcherDeserialization extends ProtoSerializationFrom {

@@ -17,6 +17,7 @@ import coursier._
 import coursier.core.ArtifactSource
 import coursier.core.Authentication
 import coursier.core.BomDependency
+import coursier.core.CoursierCompat._
 import coursier.core.Configuration
 import coursier.core.Extension
 import coursier.core.MinimizedExclusions
@@ -64,6 +65,7 @@ import optimus.buildtool.utils.TypeClasses._
 import optimus.core.CoreAPI
 import optimus.graph.Node
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.platform.throttle.Throttle
 import optimus.scalacompat.collection._
 import optimus.stratosphere.artifactory.Credential
@@ -102,7 +104,7 @@ object NativeIvyConstants {
     throttle: Option[Throttle]
 ) extends ExternalDependencyResolverSource {
   @node def resolver(moduleSet: ModuleSet): CoursierArtifactResolver =
-    CoursierArtifactResolver(
+    new CoursierArtifactResolver(
       resolvers,
       dependencies.externalDependencies(moduleSet),
       dependencyCopier,
@@ -126,7 +128,7 @@ object CoursierArtifactResolver {
       Configuration.compile,
       Configuration.defaultCompile,
       Configuration.runtime,
-      Configuration.defaultRuntime)
+      Configuration("default(runtime)"))
   private[buildtool] val ObtMavenDefaultConfig = ""
 
   private[buildtool] def realConfigurationStr(rawConfiguration: String): String = {
@@ -219,7 +221,8 @@ object CoursierArtifactResolver {
     remoteAssetStore: RemoteAssetStore = NoOpRemoteAssetStore,
     enableMappingValidation: Boolean = true,
     throttle: Option[Throttle] = None
-) extends ExternalDependencyResolver(externalDependencies.definitions) {
+) extends ExternalDependencyResolver(externalDependencies.definitions)
+    with Log {
   import CoursierArtifactResolver._
   // note that ivyConfiguration exclusions aren't supported natively by Coursier (we handle them ourselves in
   // applyExclusions instead)
@@ -803,7 +806,7 @@ object CoursierArtifactResolver {
                 hasMavenArtifacts
               )
               Right(
-                ExternalBinaryArtifact(vid, hasMavenArtifacts, HttpFileAsset(new URI(artifact.url).toURL()))
+                new ExternalBinaryArtifact(vid, hasMavenArtifacts, HttpFileAsset(new URI(artifact.url).toURL()))
               )
             case Right(artifact) if MsIvyRepository.isIvyMetaFile(artifact) || MavenUtils.isMavenPomFile(artifact) =>
               val vid = VersionedExternalArtifactId(
@@ -815,7 +818,7 @@ object CoursierArtifactResolver {
                 MavenUtils.isMavenPomFile(artifact)
               )
               Right(
-                ExternalMetadataArtifact(vid, hasMavenArtifacts, toFileAsset(artifact.value))
+                new ExternalMetadataArtifact(vid, hasMavenArtifacts, toFileAsset(artifact.value))
               )
             case Left(error) =>
               Left(CompilationMessage.error(s"Failed to resolve ${proj.module.orgName}#${proj.version}: $error"))
@@ -1031,7 +1034,7 @@ object CoursierArtifactResolver {
           ExternalArtifactType.MetadataXml,
           true
         )
-        ExternalMetadataArtifact(vid, true, BaseHttpAsset.httpAsset(new URI(pomPathStr).toURL()))
+        new ExternalMetadataArtifact(vid, true, BaseHttpAsset.httpAsset(new URI(pomPathStr).toURL()))
       }
 
     val allMetadataArtifacts =

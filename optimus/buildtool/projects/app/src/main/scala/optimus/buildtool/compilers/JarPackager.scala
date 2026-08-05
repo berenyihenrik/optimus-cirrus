@@ -69,12 +69,11 @@ import optimus.platform._
 }
 
 private[buildtool] object JarPackager {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
   // This is the node through which packaging is initiated. It's very important that we don't lose these from
   // cache (while they are still running at least) because that can result in repackaging of the same scope
   // due to a (potentially large) race between checking if the output artifacts are on disk and actually writing
   // them there after packaging completes.
-  artifact.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   final case class Inputs(
       task: CategoryTrace,

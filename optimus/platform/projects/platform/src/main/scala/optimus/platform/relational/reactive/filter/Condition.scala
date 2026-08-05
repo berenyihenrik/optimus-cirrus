@@ -16,16 +16,17 @@ import optimus.utils.datetime.ZoneIds
 import java.time._
 import java.util.Base64
 import optimus.platform.pickling._
-import optimus.platform.storable.{Entity, EntityImpl, EntityReference, ModuleEntityToken}
+import optimus.platform.storable.Entity
+import optimus.platform.storable.EntityImpl
+import optimus.platform.storable.EntityReference
+import optimus.platform.storable.ModuleEntityToken
 import optimus.platform.dsi.bitemporal._
 import optimus.platform.dsi.bitemporal.proto.Dsi._
 import optimus.platform.pickling.PropertyMapOutputStream.PickleSeq
-import optimus.platform.relational.reactive.{
-  FilterClassOption,
-  MemberProperty,
-  UnsupportedFilterCondition,
-  ValueProperty
-}
+import optimus.platform.relational.reactive.FilterClassOption
+import optimus.platform.relational.reactive.MemberProperty
+import optimus.platform.relational.reactive.UnsupportedFilterCondition
+import optimus.platform.relational.reactive.ValueProperty
 import optimus.utils.datetime.LocalDateOps
 import optimus.scalacompat.collection.IterableLike
 

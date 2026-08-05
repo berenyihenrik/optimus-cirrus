@@ -11,10 +11,6 @@
  */
 package optimus.platform.util
 
-import optimus.exceptions.RTException
-import optimus.platform.NodeTry
-import optimus.platform.node
-import optimus.platform.scenarioIndependent
 import msjava.slf4jutils.scalalog.getLogger
 
 object NodeTryUtils {
@@ -22,21 +18,4 @@ object NodeTryUtils {
 }
 
 trait NodeTryUtils {
-
-  implicit class NodeTryOps[A](nodeTry: NodeTry[A]) {
-    @node @scenarioIndependent def toOptionRT: Option[A] =
-      nodeTry.map(Option.apply).getOrRecover { case ex @ RTException =>
-        NodeTryUtils.safeLog.error("Error: ", ex)
-        None
-      }
-
-    @node @scenarioIndependent def toOptionRTSafe: Option[A] =
-      nodeTry.map(Option.apply).getOrRecover { case ex @ RTException =>
-        // If Option is safe to be None, no need to scare people
-        // Downgrade "Error" to "Warning"
-        NodeTryUtils.safeLog.warn("Warning: ", ex)
-        None
-      }
-  }
-
 }

@@ -29,6 +29,7 @@ import optimus.buildtool.trace.ObtTrace
 import optimus.buildtool.trace.ResolveScopeStructure
 import optimus.buildtool.utils.Hashing
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.scalacompat.collection._
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import optimus.buildtool.artifacts.ExternalHashedArtifact
@@ -41,7 +42,8 @@ import scala.collection.compat._
     underlyingBuilder: NodeFunction0[StandardBuilder],
     scalaVersionConfig: NodeFunction0[ScalaVersionConfig],
     pythonEnabled: NodeFunction0[Boolean],
-    depMetadataResolvers: NodeFunction0[Seq[DependencyMetadataResolver]]) {
+    depMetadataResolvers: NodeFunction0[Seq[DependencyMetadataResolver]])
+    extends Log {
   import optimus.buildtool.artifacts.JsonImplicits.{scalaVersionJsonValueCodec, scopeConfigurationJsonValueCodec}
 
   @node private def scopeConfigSource = underlyingBuilder().factory.scopeConfigSource

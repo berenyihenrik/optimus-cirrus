@@ -32,6 +32,6 @@ class OpenApiSpecBuilderCmdLine extends OptimusAppCmdLine {
   @args4j.Option(name = "-api", usage = "api endpoint to call to fetch spec. defaults to /v3/api-docs")
   val api: String = "v3/api-docs"
 
-  override final val env = "none"
+  env = "none"
 
 }

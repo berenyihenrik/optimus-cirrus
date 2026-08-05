@@ -77,7 +77,7 @@ private[buildtool] object OptimusBuildTool
       val buildOk =
         if (cmdLine.scopesToBuild == Set("nobuild")) true
         else {
-          val impl = OptimusBuildToolImpl(cmdLine, NoBuildInstrumentation, Some(errorReporter))
+          val impl = new OptimusBuildToolImpl(cmdLine, NoBuildInstrumentation, Some(errorReporter))
           impl.start()
         }
 

@@ -51,12 +51,12 @@ object TemporalContextSerializer
       tcp.setTemporalSurfaceMatcher(toProto(nonTickableTs.asInstanceOf[LeafTemporalSurface].matcher))
       if (isContext)
         tcp
-          .setValidTime(toProto(nonTickableTs.asInstanceOf[TemporalContext].unsafeValidTime))
-          .setTransactionTime(toProto(nonTickableTs.asInstanceOf[TemporalContext].unsafeTxTime))
+          .setValidTime(InstantSerializer.serialize(nonTickableTs.asInstanceOf[TemporalContext].unsafeValidTime))
+          .setTransactionTime(InstantSerializer.serialize(nonTickableTs.asInstanceOf[TemporalContext].unsafeTxTime))
       else
         tcp
-          .setValidTime(toProto(nonTickableTs.asInstanceOf[FixedLeafTemporalSurfaceImpl].vt))
-          .setTransactionTime(toProto(nonTickableTs.asInstanceOf[FixedLeafTemporalSurfaceImpl].tt))
+          .setValidTime(InstantSerializer.serialize(nonTickableTs.asInstanceOf[FixedLeafTemporalSurfaceImpl].vt))
+          .setTransactionTime(InstantSerializer.serialize(nonTickableTs.asInstanceOf[FixedLeafTemporalSurfaceImpl].tt))
     }
     if (nonTickableTs.tag.isDefined)
       tcp.setTag(

@@ -11,7 +11,6 @@
  */
 package optimus.buildtool.files
 
-import optimus.buildtool.cache.NodeCaching
 import optimus.buildtool.compilers.runconfc.Templates
 import optimus.buildtool.files.Directory.FileFilter
 import optimus.buildtool.files.Directory.NoFilter
@@ -25,6 +24,7 @@ import optimus.buildtool.utils.HashedContent
 import optimus.buildtool.utils.Hashing
 import optimus.buildtool.utils.OptimusBuildToolAssertions
 import optimus.platform._
+import optimus.platform.util.Log
 
 import scala.collection.immutable.SortedMap
 import optimus.scalacompat.collection._
@@ -117,7 +117,8 @@ object SourceFolder {
     val workspaceSourceRoot: Directory,
     val workspaceSrcRootToSourceFolderPath: RelativePath,
     factory: DirectoryFactory
-) extends SourceFolder {
+) extends SourceFolder
+    with Log {
   import FileSystemSourceFolder._
 
   override def toString: String = s"${getClass.getSimpleName}(${workspaceSrcRootToSourceFolderPath.pathString})"
@@ -168,7 +169,7 @@ object SourceFolder {
       workspaceSrcRootToSourceFilePath = workspaceSourceRoot.relativize(file),
       sourceFolderToFilePath = sourceDir.relativize(file)
     )
-    SourceFile(id, file)
+    new SourceFile(id, file)
   }
 
   private def nonScopeArtifact(file: FileAsset): SourceFile = {
@@ -178,14 +179,13 @@ object SourceFolder {
       workspaceSrcRootToSourceFilePath = workspaceSrcRootToSourceFilePath,
       sourceFolderToFilePath = workspaceSrcRootToSourceFilePath
     )
-    SourceFile(id, file)
+    new SourceFile(id, file)
   }
 }
 object FileSystemSourceFolder {
   // don't rehash source files unless we really need to (purely for performance reasons, hence
   // why it uses the optimizerCache/sourceCache rather than reallyBigCache)
-  hash.setCustomCache(NodeCaching.optimizerCache)
-  SourceFile.hashedContent.setCustomCache(NodeCaching.sourceCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hooks.
 
   // Note: We expect FileAsset to have a real timestamp here, to ensure that we get cache misses (and hence new content)
   // for different versions of the same file
@@ -204,6 +204,6 @@ object FileSystemSourceFolder {
       factory: DirectoryFactory
   ): FileSystemSourceFolder = {
     val workspaceSrcRootToSourceFolderPath: RelativePath = workspaceSourceRoot.relativize(sourceDir)
-    FileSystemSourceFolder(sourceDir, workspaceSourceRoot, workspaceSrcRootToSourceFolderPath, factory)
+    new FileSystemSourceFolder(sourceDir, workspaceSourceRoot, workspaceSrcRootToSourceFolderPath, factory)
   }
 }

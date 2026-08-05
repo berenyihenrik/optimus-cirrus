@@ -13,12 +13,12 @@ package optimus.buildtool.utils
 
 import msjava.slf4jutils.scalalog.Logger
 import msjava.slf4jutils.scalalog.getLogger
-import optimus.buildtool.cache.NodeCaching
 import optimus.buildtool.config.ScopeId
 import optimus.buildtool.files.Directory
 import optimus.buildtool.files.RelativePath
 import optimus.buildtool.trace._
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.stratosphere.config.StratoWorkspace
 import org.eclipse.jgit.diff.DiffEntry
 import org.eclipse.jgit.lib.Constants
@@ -96,7 +96,7 @@ object EmptyFileDiff extends FileDiff {
 
 object GitLog {
   // git status is so expensive we want to really go out of our way to keep the result cached
-  uncommittedChanges.setCustomCache(NodeCaching.optimizerCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   private[utils] val log: Logger = getLogger(this.getClass)
 
@@ -109,7 +109,7 @@ object GitLog {
       targetBranch: String,
       descriptionFilter: String = DefaultDescriptionFilter, // String here since Regexes don't have stable equality
       commitLength: Int
-  ): GitLog = GitLogImpl(utils, workspaceSourceRoot, stratoWorkspace, targetBranch, descriptionFilter.r, commitLength)
+  ): GitLog = new GitLogImpl(utils, workspaceSourceRoot, stratoWorkspace, targetBranch, descriptionFilter.r, commitLength)
 
   @entity object gitStatusState extends TrackedExternalState
 }
@@ -144,7 +144,8 @@ object GitLog {
     targetBranch: String,
     descriptionFilter: Regex,
     commitLength: Int
-) extends GitLog {
+) extends GitLog
+    with Log {
 
   // triggering the configured credentials here
   private val credentials = new UsernamePasswordCredentialsProvider("", "")

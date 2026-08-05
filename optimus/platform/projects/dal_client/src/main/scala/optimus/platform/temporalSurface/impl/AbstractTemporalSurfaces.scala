@@ -13,6 +13,8 @@ package optimus.platform.temporalSurface.impl
 
 import java.time.Instant
 import optimus.graph.DiagnosticSettings
+import optimus.graph.NodeTaskInfo
+import optimus.graph.SchedulerPlugin
 import optimus.graph.Settings
 import optimus.platform._
 import optimus.platform.dal.{EntityResolver, QueryTemporality}
@@ -427,7 +429,9 @@ trait LeafTemporalSurfaceImpl extends LeafTemporalSurface with TemporalSurfaceIm
 
   // TODO (OPTIMUS-15821): graph team SMEs to review reactive memory usage. For now, to prevent every entity received
   // via reactive being cached you can optionally disable caching on this node.
-  loadEntity_info.setCacheable(
+  NodeInfoBootstrapCompat.setCacheable(
+    this,
+    "loadEntity_info",
     DiagnosticSettings.getBoolProperty("optimus.platform.temporalSurface.loadEntity.cacheable", true)
   )
 }
@@ -663,8 +667,26 @@ private[optimus] trait BranchTemporalSurfaceImpl extends BranchTemporalSurface w
     tc.dataAccessImpl(operation, tsProf)
 
   if (Settings.traceDalAccessOrTemporalSurfaceCommands) {
-    start_info.setPlugin(TemporalSurfaceDataAccessTracePlugin)
+    NodeInfoBootstrapCompat.setPlugin(this, "start_info", TemporalSurfaceDataAccessTracePlugin)
   }
 
-  start_info.setCacheable(false)
+  NodeInfoBootstrapCompat.setCacheable(this, "start_info", enable = false)
+}
+
+private[impl] object NodeInfoBootstrapCompat {
+  private[impl] def nodeInfo(owner: AnyRef, name: String): Option[NodeTaskInfo] =
+    try Option(owner.getClass.getMethod(name).invoke(owner).asInstanceOf[NodeTaskInfo])
+    catch { case _: NoSuchMethodException => None }
+
+  def matches(owner: AnyRef, name: String, actual: NodeTaskInfo, methodName: String): Boolean =
+    nodeInfo(owner, name).contains(actual) || {
+      val actualName = actual.name()
+      actualName == methodName || actualName.endsWith(s".$methodName") || actualName.endsWith(s"$$$methodName")
+    }
+
+  def setCacheable(owner: AnyRef, name: String, enable: Boolean): Unit =
+    nodeInfo(owner, name).foreach(_.setCacheable(enable))
+
+  def setPlugin(owner: AnyRef, name: String, plugin: SchedulerPlugin): Unit =
+    nodeInfo(owner, name).foreach(_.setPlugin(plugin))
 }

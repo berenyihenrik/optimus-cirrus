@@ -313,13 +313,13 @@ class TemporalSurfaceCachedDataAccess(private[optimus] val resolver: TemporalCon
   if (Settings.traceDalAccessOrTemporalSurfaceCommands) {
     // param 2 is the surface
     val plugin = new TemporalSurface_SurfaceSpecificTracePlugin(2)
-    getItemKeysInSurface_info.setPlugin(plugin)
-    getItemDataInSurface_info.setPlugin(plugin)
-    getSingleItemDataInSurface_info.setPlugin(plugin)
-    getClassInfoInSurface_info.setPlugin(plugin)
+    NodeInfoBootstrapCompat.setPlugin(this, "getItemKeysInSurface_info", plugin)
+    NodeInfoBootstrapCompat.setPlugin(this, "getItemDataInSurface_info", plugin)
+    NodeInfoBootstrapCompat.setPlugin(this, "getSingleItemDataInSurface_info", plugin)
+    NodeInfoBootstrapCompat.setPlugin(this, "getClassInfoInSurface_info", plugin)
   }
-  getItemKeysInSurface_info.setCacheable(false)
-  getItemDataInSurface_info.setCacheable(false)
-  getSingleItemDataInSurface_info.setCacheable(false)
-  getClassInfoInSurface_info.setCacheable(false)
+  NodeInfoBootstrapCompat.setCacheable(this, "getItemKeysInSurface_info", enable = false)
+  NodeInfoBootstrapCompat.setCacheable(this, "getItemDataInSurface_info", enable = false)
+  NodeInfoBootstrapCompat.setCacheable(this, "getSingleItemDataInSurface_info", enable = false)
+  NodeInfoBootstrapCompat.setCacheable(this, "getClassInfoInSurface_info", enable = false)
 }

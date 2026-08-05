@@ -16,6 +16,7 @@ import optimus.platform.IO.usingQuietly
 import optimus.platform.installcommonpath.MetaProjectRelease
 
 import java.io._
+import optimus.scala212.DefaultSeq._
 import scala.jdk.CollectionConverters._
 
 object AppGroupFinder {

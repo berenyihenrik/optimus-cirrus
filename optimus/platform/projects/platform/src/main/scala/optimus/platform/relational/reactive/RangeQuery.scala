@@ -12,14 +12,18 @@
 package optimus.platform.relational.reactive
 
 import java.util.Collections
-import java.util.concurrent.{BlockingQueue, ConcurrentHashMap, LinkedBlockingQueue}
+import java.util.concurrent.BlockingQueue
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
 
 import msjava.slf4jutils.scalalog._
-import optimus.entity.{ClassEntityInfo, IndexInfo}
+import optimus.entity.ClassEntityInfo
+import optimus.entity.IndexInfo
 import optimus.graph.Settings
 import optimus.platform._
 import optimus.platform.dal.ClientSideDSI
-import optimus.platform.dal.EntityEventModule.{EntityBitemporalSpaceImpl, EntityOps}
+import optimus.platform.dal.EntityEventModule.EntityBitemporalSpaceImpl
+import optimus.platform.dal.EntityEventModule.EntityOps
 import optimus.platform.dal.GeneralDALException
 import optimus.platform.dal.RangeQueryOptions
 import optimus.platform.dsi.bitemporal
@@ -28,7 +32,9 @@ import optimus.platform.dsi.bitemporal._
 import optimus.platform.relational.tree._
 import optimus.platform.storable._
 
-import scala.util.{Failure, Success, Try}
+import scala.util.Failure
+import scala.util.Success
+import scala.util.Try
 
 sealed trait RangeQueryResult[T] {
   // TODO (OPTIMUS-17009): using Try here would cause several sync stacks, need to switch to
@@ -136,8 +142,9 @@ private[optimus] class RangeQuery(
   // It is a raw node on a non entity so the result will not be cached
   @scenarioIndependent @node def serverSideChanges: HistoricalAPIQueryResult[EntityType] = {
     import scala.jdk.CollectionConverters._
-    import java.util.{Set => JavaSet, HashMap => JavaHashMap}
-    import java.lang.{Boolean => JavaBoolean}
+    type JavaSet[A] = java.util.Set[A]
+    type JavaHashMap[A, B] = java.util.HashMap[A, B]
+    type JavaBoolean = java.lang.Boolean
 
     // TODO (OPTIMUS-12675): Currently, there're two exactly same copy for each of
     // the PersistentEntity returned by EntityResolverReadImpl.rangeQuery

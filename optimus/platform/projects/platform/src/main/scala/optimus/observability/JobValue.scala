@@ -19,15 +19,14 @@ import optimus.graph.diagnostics.gridprofiler.Filter
 import optimus.graph.diagnostics.gridprofiler.FilterType
 import optimus.graph.diagnostics.gridprofiler.HotspotFilter
 import optimus.graph.diagnostics.gridprofiler.Level
-import optimus.graph.diagnostics.gridprofiler.Level.Level
 import optimus.graph.diagnostics.tsprofiler.TemporalSurfProfilingLevel
-import optimus.graph.diagnostics.tsprofiler.TemporalSurfProfilingLevel.TemporalSurfProfilingLevel
 import optimus.platform._
 import org.slf4j.LoggerFactory
 
 import java.time.Duration
 import java.time.Instant
 import java.util
+import optimus.scala212.DefaultSeq._
 import scala.jdk.CollectionConverters._
 
 class JobNotSerializableException(msg: String) extends Exception(msg) with RTExceptionTrait
@@ -45,9 +44,9 @@ object JobValue {
       else PrefixedJobValue(makePrefixedOptconfValue(PrefixedJobValue.optconfPath, o.optconfPath))
     case hf: HotspotFilter =>
       PrefixedJobValue(s"${PrefixedJobValue.hotspotFilter}[${hf.filter};${hf.ftype};${hf.ratio}]")
-    case tl: TemporalSurfProfilingLevel =>
+    case tl: TemporalSurfProfilingLevel.Value =>
       PrefixedJobValue(s"${PrefixedJobValue.temporalSurfProfilingCategory}[$tl]")
-    case l: Level             => PrefixedJobValue(s"${PrefixedJobValue.levelCategory}[$l]")
+    case l: Level.Value       => PrefixedJobValue(s"${PrefixedJobValue.levelCategory}[$l]")
     case s: String            => StrJobValue(s)
     case i: Int               => IntJobValue(i)
     case t: Instant           => InstantJobValue(t)

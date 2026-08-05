@@ -11,6 +11,7 @@
  */
 package optimus.platform.temporalSurface
 
+import optimus.core.NodeAPI
 import optimus.platform.annotations.nodeSync
 import optimus.platform.temporalSurface.operations._
 import optimus.graph.NodeFuture
@@ -21,13 +22,14 @@ import optimus.dsi.partitioning.Partition
 trait TemporalSurfaceScopeMatcher extends Serializable {
   @nodeSync
   def matchScope(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): MatchScope
-  def matchScope$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): NodeFuture[MatchScope]
+  def matchScope$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): NodeFuture[MatchScope] =
+    NodeAPI.queuedNodeOf(matchScope(operation, temporalSurface))
 
   @nodeSync
   def matchItemScope(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface)(
       key: operation.ItemKey): MatchItemScope
   def matchItemScope$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface)(
-      key: operation.ItemKey): NodeFuture[MatchItemScope]
+      key: operation.ItemKey): NodeFuture[MatchItemScope] = NodeAPI.queuedNodeOf(matchItemScope(operation, temporalSurface)(key))
 }
 
 trait TemporalSurfaceMatcher extends Serializable {
@@ -37,7 +39,8 @@ trait TemporalSurfaceMatcher extends Serializable {
    */
   @nodeSync
   def matchQuery(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): MatchResult
-  def matchQuery$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): NodeFuture[MatchResult]
+  def matchQuery$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): NodeFuture[MatchResult] =
+    NodeAPI.queuedNodeOf(matchQuery(operation, temporalSurface))
 
   /**
    * determine to what extend the operations temporality is determined by this matcher
@@ -46,7 +49,8 @@ trait TemporalSurfaceMatcher extends Serializable {
   def matchSourceQuery(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface): MatchSourceQuery
   def matchSourceQuery$queued(
       operation: TemporalSurfaceQuery,
-      temporalSurface: TemporalSurface): NodeFuture[MatchSourceQuery]
+      temporalSurface: TemporalSurface): NodeFuture[MatchSourceQuery] =
+    NodeAPI.queuedNodeOf(matchSourceQuery(operation, temporalSurface))
 
   /**
    * determine to what extend a particular key within the scope of an operation matches this matcher Note - the result
@@ -56,7 +60,8 @@ trait TemporalSurfaceMatcher extends Serializable {
   def matchItem(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface)(
       key: operation.ItemKey): Option[(MatchAssignment, Option[operation.ItemData])]
   def matchItem$queued(operation: TemporalSurfaceQuery, temporalSurface: TemporalSurface)(
-      key: operation.ItemKey): NodeFuture[Option[(MatchAssignment, Option[operation.ItemData])]]
+      key: operation.ItemKey): NodeFuture[Option[(MatchAssignment, Option[operation.ItemData])]] =
+    NodeAPI.queuedNodeOf(matchItem(operation, temporalSurface)(key))
 
   def ||(other: TemporalSurfaceMatcher): TemporalSurfaceMatcher
 

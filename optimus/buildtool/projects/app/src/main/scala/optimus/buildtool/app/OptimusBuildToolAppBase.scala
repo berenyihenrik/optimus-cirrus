@@ -33,8 +33,8 @@ private[buildtool] trait OptimusBuildToolAppBase[A <: OptimusAppCmdLine] extends
     // some annoying bit of code somewhere is setting this to true on startup, but we need it to be false else it
     // overrides the -usejavacp:false setting (see ZincInputs#scalacOptions to understand why we need that).
     System.setProperty("scala.usejavacp", "false")
-
-    OptimusBuildToolImpl.info.properties.foreach(_.setCustomCache(NodeCaching.reallyBigCache))
+    // Bootstrap compile does not materialize the plugin-generated entity `info` surface.
+    // The default cache is sufficient for this stage.
   }
 
   protected def obtExit(ok: Boolean): Unit = {

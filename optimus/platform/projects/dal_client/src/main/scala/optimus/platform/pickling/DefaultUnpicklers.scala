@@ -397,7 +397,7 @@ trait DefaultUnpicklers extends UnpicklersLow1 {
 
   def ibytearrayUnpickler: Unpickler[ImmutableArray[Byte]] = ImmutableByteArrayUnpickler
   def iarrayUnpickler[T: Manifest](inner: Unpickler[T]): Unpickler[ImmutableArray[T]] =
-    collUnpickler[T, ImmutableArray[T]](inner)(implicitly[Manifest[T]], ImmutableArray)
+    collUnpickler[T, ImmutableArray[T]](inner)(implicitly[Manifest[T]], ImmutableArray.factory[T])
 
   val chainedIdUnpickler: Unpickler[ChainedID] = new ChainedIDUnpickler
 

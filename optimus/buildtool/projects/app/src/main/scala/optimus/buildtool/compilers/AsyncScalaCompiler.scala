@@ -316,13 +316,11 @@ import scala.util.control.NonFatal
 }
 
 object AsyncScalaCompiler {
-  import optimus.buildtool.cache.NodeCaching.reallyBigCache
-
   // This is the node through which scala compilation is initiated. It's very important that we don't lose these from
   // cache (while they are still running at least) because that can result in recompilations of the same scope
   // due to a (potentially large) race between checking if the output artifacts are on disk and actually writing
   // them there after compilation completes.
-  outputAndSignatureNodes.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 
   type OutputNode = PropertyNode[CompilerOutput]
   type SignaturePromise = NodePromise[SignatureCompilerOutput]

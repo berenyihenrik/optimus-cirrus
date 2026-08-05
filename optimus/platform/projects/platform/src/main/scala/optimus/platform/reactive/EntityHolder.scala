@@ -14,7 +14,8 @@ package optimus.platform.reactive
 import optimus.platform._
 import optimus.platform.TemporalContext
 import optimus.platform.dal.DSIStorageInfo
-import optimus.platform.storable.{Entity, PersistentEntity}
+import optimus.platform.storable.Entity
+import optimus.platform.storable.PersistentEntity
 
 final case class EntityHolder[T <: Entity](pe: PersistentEntity) {
   @node def toEntity(ts: TemporalContext): T =

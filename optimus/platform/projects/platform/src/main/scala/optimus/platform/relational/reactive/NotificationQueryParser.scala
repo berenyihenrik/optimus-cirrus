@@ -12,12 +12,14 @@
 package optimus.platform.relational.reactive
 
 import optimus.entity.ClassEntityInfo
-import optimus.platform.relational.dal.{DALProvider, EntityMultiRelation}
+import optimus.platform.relational.dal.DALProvider
+import optimus.platform.relational.dal.EntityMultiRelation
 import optimus.platform.relational.tree.BinaryExpressionType._
 import optimus.platform.relational.tree._
 import optimus.platform.storable.Entity
 
-import scala.collection.mutable.{HashMap, ListBuffer}
+import scala.collection.mutable.HashMap
+import scala.collection.mutable.ListBuffer
 
 /**
  * Assume the parser will visit the priql elements and collection information for

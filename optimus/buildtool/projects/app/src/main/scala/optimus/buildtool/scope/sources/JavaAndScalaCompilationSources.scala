@@ -82,9 +82,7 @@ private[sources] final case class HashedJavaAndScalaSources(
 }
 
 object JavaAndScalaCompilationSources {
-  import optimus.buildtool.cache.NodeCaching._
-
   // since hashedSources holds the source files and the hash, it's important that
   // it's frozen for the duration of a compilation (so that we're sure what we hashed is what we compiled)
-  hashedSources.setCustomCache(reallyBigCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hook.
 }

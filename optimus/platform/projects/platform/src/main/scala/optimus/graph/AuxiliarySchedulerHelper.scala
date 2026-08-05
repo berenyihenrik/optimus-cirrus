@@ -34,8 +34,7 @@ import scala.util.Failure
 import scala.util.Success
 import scala.util.Try
 
-object AuxiliarySchedulerHelper extends AuxiliarySchedulerTrait with Log {
-  val logger = log
+object AuxiliarySchedulerHelper extends AuxiliarySchedulerTrait {
   private val fss = new ThreadLocal[ScenarioStack]
   private[graph] def fromScenarioStack = fss.get
 
@@ -50,8 +49,8 @@ object AuxiliarySchedulerHelper extends AuxiliarySchedulerTrait with Log {
     ret
   }
 }
-trait AuxiliarySchedulerTrait { self =>
-  import AuxiliarySchedulerHelper.logger
+trait AuxiliarySchedulerTrait extends Log { self =>
+  private[this] lazy val logger = log
 
   /**
    * Snapshot helper methods
@@ -65,7 +64,7 @@ trait AuxiliarySchedulerTrait { self =>
     AuxiliaryScheduler.runOnAuxScheduler(n, callback)
   }
 
-  @deprecating(suggestion = "Used to replace Peripherals for async DAL action in Tracker")
+  @deprecating("Used to replace Peripherals for async DAL action in Tracker")
   def runOnAuxSchedulerInSIScenarioStack[T](expr: () => T): Unit = {
     val n = CoreAPI.nodify(expr())
     n.attach(EvaluationContext.scenarioStack.siRoot)

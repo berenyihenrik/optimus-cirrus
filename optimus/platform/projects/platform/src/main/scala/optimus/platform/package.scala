@@ -22,14 +22,12 @@ import optimus.platform.annotations.internal._projected
 import optimus.platform.annotations.internal._reified
 import optimus.platform.dal.DalAPI
 import optimus.platform.internal.CopyMethodMacros
-import optimus.platform.internal.{CopyMethodMacros => _}
 import optimus.platform.pickling.DefaultPicklers
 import optimus.platform.pickling.DefaultUnpicklers
 import optimus.platform.pickling.EntityCompanionView
 import optimus.platform.relational.dal._
 import optimus.platform.storable.Entity
 import optimus.platform.storable.EntityCompanionBase
-import optimus.platform.util.NodeTryUtils
 import optimus.tools.scalacplugins.entity.reporter.OptimusMessageRegistry
 import optimus.utils.CollectionUtils
 import optimus.utils.OptimusStringUtils
@@ -58,8 +56,7 @@ package object platform
     with SourceAPI
     with OrderingImplicits
     with CollectionUtils
-    with OptimusStringUtils
-    with NodeTryUtils {
+    with OptimusStringUtils {
 
   // TODO (OPTIMUS-71657): remove this compat stub
   @deprecating("Use OptimusApp instead")

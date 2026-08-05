@@ -121,6 +121,7 @@ import optimus.buildtool.utils.process.ExternalProcessBuilder
 import optimus.graph.Settings
 import optimus.graph.tracking.DependencyTrackerRoot
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.rest.bitbucket.MergeCommitUtils
 import optimus.stratosphere.artifactory.ArtifactoryToolInstaller
 import optimus.stratosphere.artifactory.Credential
@@ -142,8 +143,7 @@ import scala.util.control.NonFatal
 object OptimusBuildToolImpl {
   private val ScopeIdDir = "([^:]*):(.*)".r
 
-  // the scopes get requested many times throughout the build, so do our best to cache them
-  OptimusBuildToolImpl.ScopedCompilationFactoryImpl_lookupScope.setCustomCache(NodeCaching.optimizerCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hooks.
 }
 
 @entity private[buildtool] class OptimusBuildToolImpl(
@@ -151,7 +151,7 @@ object OptimusBuildToolImpl {
     instrumentation: BuildInstrumentation,
     errorReporter: Option[ErrorReporter] = None,
     requireCredentialsDefault: Boolean = false
-) {
+) extends Log {
   private val requireCredentials =
     OptimusBuildToolProperties.get("private.requireCredentials").map(_.toBoolean).getOrElse(requireCredentialsDefault)
 
@@ -310,7 +310,7 @@ object OptimusBuildToolImpl {
           val listener = if (cmdLine.interactive) Some(() => autoQueue.put(Set.empty)) else None
           new WatchServiceDirectoryWatcher(FileSystems.getDefault.newWatchService(), listener)
         } else new ScanningDirectoryWatcher()
-      ReactiveDirectoryFactory(directoryWatcher)
+      new ReactiveDirectoryFactory(directoryWatcher)
     } else NonReactiveDirectoryFactory
 
   @node @scenarioIndependent private def gitUtils: Option[GitUtils] =
@@ -333,12 +333,12 @@ object OptimusBuildToolImpl {
   @node @scenarioIndependent private def recency: Option[ArtifactRecency] = gitLog.map(new ArtifactRecency(buildDir, _))
 
   @node @scenarioIndependent private def gitSourceFolderFactory =
-    if (cmdLine.allowSparse) gitUtils.map(u => GitSourceFolderFactory(u))
+    if (cmdLine.allowSparse) gitUtils.map(u => new GitSourceFolderFactory(u))
     else None
 
   @node @scenarioIndependent private[buildtool] def directoryFactory = (gitUtils, gitSourceFolderFactory) match {
     case (Some(utils), Some(gsff)) =>
-      GitAwareDirectoryFactory(utils, localDirectoryFactory, gsff)
+      new GitAwareDirectoryFactory(utils, localDirectoryFactory, gsff)
     case _ =>
       localDirectoryFactory
   }
@@ -349,7 +349,7 @@ object OptimusBuildToolImpl {
     MischiefOptions.load(workspaceSrcRoot = workspaceSourceRoot)
 
   @node @scenarioIndependent private[buildtool] def remoteCaches =
-    RemoteCacheProvider(cmdLine, version, pathBuilder)
+    new RemoteCacheProvider(cmdLine, version, pathBuilder)
 
   @node @scenarioIndependent private def combined(
       caches: Seq[ArtifactCache with HasArtifactStore]
@@ -534,17 +534,17 @@ object OptimusBuildToolImpl {
     remoteCaches.remoteBuildCache.map(_.store).getOrElse(NoOpRemoteAssetStore)
 
   @node @scenarioIndependent def dependencyCopier: DependencyCopier = {
-    DependencyCopier(depCopyRoot, validatedCredentials, remoteAssetStore, depCopyFileSystemAsset)
+    new DependencyCopier(depCopyRoot, validatedCredentials, remoteAssetStore, depCopyFileSystemAsset)
   }
 
   // This hasher is only used for the obt configuration files.
   @node @scenarioIndependent private def rootFingerprintHasher =
-    FingerprintHasher(ScopeId.RootScopeId, pathBuilder, fsCache.store, None, mischief = false)
+    new FingerprintHasher(ScopeId.RootScopeId, pathBuilder, fsCache.store, None, mischief = false)
 
   @node def dependencyResolver: CoursierArtifactResolverSource = externalDependencyResolver(dependencyMetadataResolvers)
 
   @node private def externalDependencyResolver(resolvers: DependencyMetadataResolvers): CoursierArtifactResolverSource =
-    CoursierArtifactResolverSource(
+    new CoursierArtifactResolverSource(
       resolvers = resolvers,
       dependencies = obtConfig.jvmDependencies,
       dependencyCopier = dependencyCopier,
@@ -561,42 +561,42 @@ object OptimusBuildToolImpl {
     }
     val webInfoBeforeBuild: Map[ScopeId, WebScopeInfo] =
       WebDependencyResolver.resolveWebInfo(webScopes, obtConfig.jvmDependencies)
-    WebDependencyResolver(webInfoBeforeBuild)
+    new WebDependencyResolver(webInfoBeforeBuild)
   }
 
   @node private def sourceGenerators =
     Seq(
-      CppBridgeGenerator(scalaCompiler, pathBuilder),
-      FlatbufferGenerator(),
-      JaxbGenerator(directoryFactory, workspaceSourceRoot),
-      JxbGenerator(),
-      JsonSchemaGenerator(),
-      PodcastGenerator(workspaceSourceRoot, obtConfig, directoryFactory, processBuilder),
-      ProtobufGenerator(dependencyResolver.resolver(ModuleSet.empty), dependencyCopier),
-      ScalaxbGenerator(),
-      AvroSchemaGenerator(),
-      FixGenerator(),
-      DomainGenerator()
+      new CppBridgeGenerator(scalaCompiler, pathBuilder),
+      new FlatbufferGenerator(),
+      new JaxbGenerator(directoryFactory, workspaceSourceRoot),
+      new JxbGenerator(),
+      new JsonSchemaGenerator(),
+      new PodcastGenerator(workspaceSourceRoot, obtConfig, directoryFactory, processBuilder),
+      new ProtobufGenerator(dependencyResolver.resolver(ModuleSet.empty), dependencyCopier),
+      new ScalaxbGenerator(),
+      new AvroSchemaGenerator(),
+      new FixGenerator(),
+      new DomainGenerator()
     ).map(g => g.tpe -> g).toMap
 
   @node private def processors =
     Seq(
-      VelocityProcessor(),
-      OpenApiProcessor(processBuilder),
-      FreemarkerProcessor(),
-      DeploymentScriptProcessor(sandboxFactory, processBuilder))
+      new VelocityProcessor(),
+      new OpenApiProcessor(processBuilder),
+      new FreemarkerProcessor(),
+      new DeploymentScriptProcessor(sandboxFactory, processBuilder))
       .map(g => g.tpe -> g)
       .toMap
 
   @node @scenarioIndependent private def sandboxFactory: SandboxFactory = SandboxFactory(sandboxDir)
-  @node private def scalaCompiler: AsyncScalaCompiler = AsyncScalaCompiler(underlyingCompilerFactory)
-  @node private def javaCompiler: AsyncJavaCompiler = AsyncJavaCompiler(underlyingCompilerFactory)
+  @node private def scalaCompiler: AsyncScalaCompiler = new AsyncScalaCompiler(underlyingCompilerFactory)
+  @node private def javaCompiler: AsyncJavaCompiler = new AsyncJavaCompiler(underlyingCompilerFactory)
   @node @scenarioIndependent private def jmhCompiler =
-    AsyncJmhCompilerImpl(sandboxFactory, processBuilder, dependencyCopier)
+    new AsyncJmhCompilerImpl(sandboxFactory, processBuilder, dependencyCopier)
   @node @scenarioIndependent private def cppCompiler =
-    AsyncCppCompilerImpl(cppCompilerFactory, sandboxFactory, requiredCppOsVersions.toSet)
+    new AsyncCppCompilerImpl(cppCompilerFactory, sandboxFactory, requiredCppOsVersions.toSet)
   @node @scenarioIndependent private def pythonCompiler =
-    AsyncPythonCompilerImpl(
+    new AsyncPythonCompilerImpl(
       workspaceSourceRoot,
       sandboxFactory,
       logDir,
@@ -604,14 +604,14 @@ object OptimusBuildToolImpl {
       asNode(() => globalConfig.pythonEnabled),
       asNode(() => globalConfig.buildAfsMapping))
   @node @scenarioIndependent private def webCompiler =
-    AsyncWebCompilerImpl(depCopyRoot.resolveDir("pnpm-store"), sandboxFactory, processBuilder)
+    new AsyncWebCompilerImpl(depCopyRoot.resolveDir("pnpm-store"), sandboxFactory, processBuilder)
   @node @scenarioIndependent private def electronCompiler =
-    AsyncElectronCompilerImpl(depCopyRoot.resolveDir("pnpm-store"), sandboxFactory, processBuilder)
+    new AsyncElectronCompilerImpl(depCopyRoot.resolveDir("pnpm-store"), sandboxFactory, processBuilder)
   @node private def stratoConfig = StratoConfig.load(directoryFactory, workspaceSourceRoot)
   @node private def runconfCompiler = AsyncRunConfCompilerImpl.load(obtConfig, stratoConfig, dependencyCopier)
-  @node @scenarioIndependent private def resourcePackager = JarPackager()
-  @node @scenarioIndependent private def genericFilesPackager = GenericFilesPackager(cmdLine.installVersion)
-  @node @scenarioIndependent private def manifestGenerator = ManifestGenerator(dependencyCopier, cmdLine.cppFallback)
+  @node @scenarioIndependent private def resourcePackager = new JarPackager()
+  @node @scenarioIndependent private def genericFilesPackager = new GenericFilesPackager(cmdLine.installVersion)
+  @node @scenarioIndependent private def manifestGenerator = new ManifestGenerator(dependencyCopier, cmdLine.cppFallback)
 
   @node private def freezerCache = FreezerCache(FreezerStoreConf.load(mischiefOpts), pathBuilder)
 
@@ -637,7 +637,7 @@ object OptimusBuildToolImpl {
   }
 
   @node private[buildtool] def scopeSelector =
-    ScopeSelector(ScopeArgs(cmdLine), obtConfig, workspaceSourceRoot, installDir)
+    new ScopeSelector(ScopeArgs(cmdLine), obtConfig, workspaceSourceRoot, installDir)
 
   @node @scenarioIndependent private def scalacProfileDir: Option[Directory] =
     if (cmdLine.profileScalac) {
@@ -648,7 +648,7 @@ object OptimusBuildToolImpl {
 
   private[buildtool] val dependencyTracker = DependencyTrackerRoot()
 
-  private[buildtool] val scopedCompilationFactory: ScopedCompilationFactory = ScopedCompilationFactoryImpl()
+  private[buildtool] val scopedCompilationFactory: ScopedCompilationFactory = new ScopedCompilationFactoryImpl()
   @entity private[buildtool] class ScopedCompilationFactoryImpl extends CompilationNodeFactory {
     @node def globalMessages: Seq[MessagesArtifact] = {
       obtConfig.messages.map { case ((tpe, trace), messages) =>
@@ -1113,7 +1113,7 @@ object OptimusBuildToolImpl {
             buildDir.resolveDir("docker_cache").resolveDir(dockerImg.location.repo).resolveDir(timestamp),
           depCopyDir = depCopyRoot,
           minimalInstallScopes = scopeSelector.minimalInstallScopes,
-          genericRunnerGenerator = DockerGenericRunnerGenerator(installPathBuilder, globalConfig.genericRunnerConfig),
+          genericRunnerGenerator = new DockerGenericRunnerGenerator(installPathBuilder, globalConfig.genericRunnerConfig),
           gitLog = gitLog,
         )
       }

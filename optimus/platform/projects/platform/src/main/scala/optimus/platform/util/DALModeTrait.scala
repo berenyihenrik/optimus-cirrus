@@ -12,7 +12,6 @@
 package optimus.platform.util
 
 import optimus.config.RuntimeConfiguration
-import optimus.config.{RuntimeComponents => CoreRuntimeComponents}
 import optimus.platform.EvaluationContext
 import optimus.platform.RuntimeEnvironment
 import optimus.platform.dal.RuntimeProperties
@@ -21,7 +20,7 @@ import optimus.platform.dsi.protobufutils.DALProtoClient
 import optimus.platform.runtime.RuntimeComponents
 
 trait DALModeTrait {
-  def runtimeComponents: CoreRuntimeComponents = EvaluationContext.env.config
+  def runtimeComponents: optimus.config.RuntimeComponents = EvaluationContext.env.config
   def runtimeInfo: RuntimeConfiguration = runtimeComponents.runtimeConfig
   def getDALMode: String = dalMode
   def dalMode: String = runtimeInfo.mode

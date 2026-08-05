@@ -87,6 +87,6 @@ import scala.collection.immutable.SortedMap
       commit: RevCommit
   ): GitSourceFolder = {
     val tree = gitUtils.treeId(workspaceSourceRoot.resolveDir(workspaceSrcRootToSourceFolderPath), commit)
-    GitSourceFolder(workspaceSrcRootToSourceFolderPath, workspaceSourceRoot, gitUtils, factory, tree)
+    new GitSourceFolder(workspaceSrcRootToSourceFolderPath, workspaceSourceRoot, gitUtils, factory, tree)
   }
 }

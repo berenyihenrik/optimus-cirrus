@@ -11,6 +11,7 @@
  */
 package optimus.buildtool.resolvers
 
+import msjava.slf4jutils.scalalog.getLogger
 import coursier.core._
 import optimus.buildtool.artifacts.CompilationMessage
 import optimus.buildtool.cache.RemoteAssetStore
@@ -30,6 +31,7 @@ import optimus.buildtool.utils.Hashing.hashFileContent
 import optimus.buildtool.utils.OsUtils
 import optimus.exceptions.RTException
 import optimus.platform._
+import optimus.platform.util.Log
 import optimus.stratosphere.artifactory.Credential
 
 import java.io.FileNotFoundException
@@ -44,7 +46,7 @@ import java.security.InvalidParameterException
 import scala.util.Try
 import scala.util.control.NonFatal
 
-@entity private[buildtool] object MavenUtils {
+@entity private[buildtool] object MavenUtils extends Log {
   private[buildtool] val WrongCredMsg = "Credential is invalid!"
   private[buildtool] val strictTransitiveVerification =
     Option(System.getProperty("optimus.buildtool.strictTransitiveVerification")).exists(_.toBoolean)
@@ -301,6 +303,8 @@ final case class HttpHeaderInfo(headerMap: Map[String, String]) {
 
 object HttpResponseUtils {
   import optimus.buildtool.resolvers.MavenUtils._
+
+  private val log = getLogger(this.getClass)
 
   val ServerCodeKey = "null"
   val emptyHttpHeaderInfo: HttpHeaderInfo = HttpHeaderInfo(Map.empty)

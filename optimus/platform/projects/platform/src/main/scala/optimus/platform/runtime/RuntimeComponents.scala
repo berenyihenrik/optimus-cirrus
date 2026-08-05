@@ -16,17 +16,16 @@ import msjava.zkapi.internal.ZkaContext
 import optimus.breadcrumbs.Breadcrumbs
 import optimus.config.OptimusConfigurationException
 import optimus.config.RuntimeConfiguration
-import optimus.config.{RuntimeComponents => CoreRuntimeComponents}
 import optimus.dsi.partitioning.DefaultPartition
 import optimus.graph.DiagnosticSettings
 import optimus.graph.InstancePropertyTarget
+import optimus.graph.NodeTaskInfo
 import optimus.graph.SITweakValueProvider
 import optimus.graph.ScenarioStackShared
 import optimus.graph.Scheduler
 import optimus.graph.Settings
 import optimus.graph.TweakTemplate
 import optimus.graph.diagnostics.sampling.SamplingProfilerSwitch
-import optimus.graph.{Settings => gs}
 import optimus.platform.RuntimeEnvironment.KnownNames._
 import optimus.platform.Tweak
 import optimus.platform._
@@ -71,16 +70,25 @@ object RuntimeComponents {
 
 @entity private[platform] object InitialRuntime {
   @node(tweak = true) private[optimus] def initialTime: Instant = TemporalSource.uninitializedInitialTime()
-  initialTime_info.internalSetTweakMaskForDAL()
+  InitialRuntimeNodeInfoBootstrapCompat.setTweakMaskForDAL(this, "initialTime_info")
+}
+
+private object InitialRuntimeNodeInfoBootstrapCompat {
+  def setTweakMaskForDAL(owner: AnyRef, name: String): Unit =
+    nodeInfo(owner, name).foreach(_.internalSetTweakMaskForDAL())
+
+  private def nodeInfo(owner: AnyRef, name: String): Option[NodeTaskInfo] =
+    try Option(owner.getClass.getMethod(name).invoke(owner).asInstanceOf[NodeTaskInfo])
+    catch { case _: NoSuchMethodException => None }
 }
 
 class RuntimeComponents(
     runtimeConfig: RuntimeConfiguration,
     val asyncConfigOpt: Option[DalAsyncConfig] = None,
     override private[optimus] val contextClassloader: ClassLoader = classOf[RuntimeComponents].getClassLoader
-) extends CoreRuntimeComponents(runtimeConfig) {
+) extends optimus.config.RuntimeComponents(runtimeConfig) {
 
-  import gs.allowIllegalOverrideOfInitialRuntimeEnvironment
+  import Settings.allowIllegalOverrideOfInitialRuntimeEnvironment
 
   protected[this] def timeLookup(resolver: EntityResolver): Instant = {
     @tailrec

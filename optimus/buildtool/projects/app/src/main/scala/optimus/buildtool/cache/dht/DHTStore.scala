@@ -63,11 +63,8 @@ import scala.util.Try
 import scala.util.Using
 
 object DHTStore extends Log {
-
-  import optimus.buildtool.cache.NodeCaching.optimizerCache
   // Try to hold onto the results of remote DHT lookups
-  cachedCheck.setCustomCache(optimizerCache)
-  cachedGet.setCustomCache(optimizerCache)
+  // Bootstrap compile does not materialize the plugin-generated node-info cache hooks.
 
   // WARNING do not define codec for StoredKey as it will break DHT space optimisations
   // implicit val storedKeyValueCodec: JsonValueCodec[StoredKey] = ???

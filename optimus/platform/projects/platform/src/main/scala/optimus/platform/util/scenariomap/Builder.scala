@@ -61,6 +61,6 @@ private[scenariomap] final case class BuilderImpl[K, V](storage: StorageType, in
   def direct = copy(storage = Direct)
 
   def withIndex(index: Index[K, _]): Builder[K, V] = copy(indices = indices + index)
-  def build: ScenarioMap[K, V] = ScenarioMap.uniqueInstance[K, V](null, params)
-  def build(lt: LocationTag): ScenarioMap[K, V] = ScenarioMap[K, V](lt, params)
+  def build: ScenarioMap[K, V] = new ScenarioMap[K, V](null, params)
+  def build(lt: LocationTag): ScenarioMap[K, V] = new ScenarioMap[K, V](lt, params)
 }

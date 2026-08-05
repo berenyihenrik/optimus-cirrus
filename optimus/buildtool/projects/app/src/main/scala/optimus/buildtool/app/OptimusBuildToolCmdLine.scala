@@ -633,8 +633,8 @@ private[buildtool] trait OptimusBuildToolCmdLineT
 
   // Non-@Option vals need to be lazy so that they pick up the fully initialized state of this class
   lazy val incrementalMode =
-    if (rebuild) IncrementalMode(ZincIncrementalMode.None, defaultUseIncrementalArtifacts = false)
-    else IncrementalMode(zincIncrementalMode, defaultUseIncrementalArtifacts = true)
+    if (rebuild) new IncrementalMode(ZincIncrementalMode.None, defaultUseIncrementalArtifacts = false)
+    else new IncrementalMode(zincIncrementalMode, defaultUseIncrementalArtifacts = true)
 
   @args.Option(name = "--zincAnalysisCacheSize", required = false, usage = "Zinc analysis cache size (defaults to 50)")
   val zincAnalysisCacheSize = 50

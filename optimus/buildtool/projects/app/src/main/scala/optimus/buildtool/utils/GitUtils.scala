@@ -58,7 +58,7 @@ import scala.sys.process.ProcessLogger
     reflogDir: ReactiveDirectory,
     configDir: ReactiveDirectory,
     sparseCheckoutDir: ReactiveDirectory
-) {
+) extends Log {
   import GitUtils._
 
   val repo: Repository = new FileRepositoryBuilder().setGitDir(gitDir.path.toFile).build
@@ -168,7 +168,7 @@ import scala.sys.process.ProcessLogger
       if (sparseFile.existsUnsafe) {
         val configLines = Files.readAllLines(sparseFile.path).asScala.to(Seq)
         log.debug(s"Read ${configLines.size} lines from ${sparseFile.path}")
-        Some(GitSparseMatcher(gitDir.parent, configLines))
+        Some(new GitSparseMatcher(gitDir.parent, configLines))
       } else {
         log.warn(s"sparsecheckout was enabled in git but ${sparseFile.path} was not present")
         None
@@ -237,7 +237,7 @@ object GitUtils extends Log {
     // note that ConfigFile is loaded implicitly by jgit so we must watch it too
     val configDir = filteredDirectory(gitDir, directoryFactory, ConfigFile, ConfigWorktreeFile)
     val sparseCheckoutDir = filteredDirectory(gitDir.resolveDir("info"), directoryFactory, SparseCheckoutFile)
-    GitUtils(srcDir, gitDir, reflogDir = reflogDir, configDir = configDir, sparseCheckoutDir = sparseCheckoutDir)
+    new GitUtils(srcDir, gitDir, reflogDir = reflogDir, configDir = configDir, sparseCheckoutDir = sparseCheckoutDir)
   }
 
   @scenarioIndependent

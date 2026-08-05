@@ -17,35 +17,19 @@ import optimus.breadcrumbs.BreadcrumbsSendLimit.OnceByCrumbEquality
 import optimus.breadcrumbs._
 import optimus.breadcrumbs.crumbs.Crumb.RuntimeSource
 import optimus.breadcrumbs.crumbs._
-import optimus.breadcrumbs.crumbs.{Properties => BCProps}
 import optimus.config.OptconfProvider
 import optimus.config.scoped.ScopedConfiguration
 import optimus.config.scoped.ScopedSchedulerPlugin
 import optimus.exceptions.ExceptionProxy
-import optimus.graph.AsyncProfilerIntegration
-import optimus.graph.AuxiliarySchedulerHelper
-import optimus.graph.CollectionTraceBreadcrumbs
-import optimus.graph.DiagnosticSettings
-import optimus.graph.FileInterceptor
-import optimus.graph.GCMonitor
-import optimus.graph.GCNative
-import optimus.graph.OGTrace
-import optimus.graph.Settings
-import optimus.graph.NodeTaskInfo
-import optimus.graph.cache.Caches
-import optimus.graph.cache.MemoryLeakCheckCacheClear
-import optimus.graph.diagnostics.InfoDumper
-import optimus.graph.diagnostics.gridprofiler.AggregationType
-import optimus.graph.diagnostics.gridprofiler.GridProfiler
-import optimus.graph.diagnostics.gridprofiler.GridProfilerDefaults
-import optimus.graph.diagnostics.gridprofiler.HotspotFilter
-import optimus.graph.diagnostics.gridprofiler.Level.Level
-import optimus.graph.diagnostics.heap.HeapSampling
-import optimus.graph.diagnostics.messages.StartupEventCounter
-import optimus.graph.diagnostics.sampling.SamplingProfiler
-import optimus.graph.diagnostics.trace.OGTraceMode
-import optimus.graph.diagnostics.tsprofiler.TemporalSurfProfilingLevel.TemporalSurfProfilingLevel
-import optimus.graph.diagnostics.tsprofiler.TemporalSurfaceProfilingUtils
+import optimus.graph._
+import optimus.graph.cache._
+import optimus.graph.diagnostics._
+import optimus.graph.diagnostics.gridprofiler._
+import optimus.graph.diagnostics.heap._
+import optimus.graph.diagnostics.messages._
+import optimus.graph.diagnostics.sampling._
+import optimus.graph.diagnostics.trace._
+import optimus.graph.diagnostics.tsprofiler._
 import optimus.logging.HardwareInfo
 import optimus.logging.LoggingInfo
 import optimus.logging.OptimusLogging
@@ -103,9 +87,10 @@ import org.kohsuke.args4j.spi.StringArrayOptionHandler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.{List => JList}
+import optimus.scala212.DefaultSeq._
 import scala.annotation.nowarn
 import scala.collection.mutable.ListBuffer
-import scala.compat.java8.OptionConverters._
+import scala.jdk.OptionConverters._
 import scala.jdk.CollectionConverters._
 import scala.util.Failure
 import scala.util.Properties
@@ -121,13 +106,13 @@ class OptimusAppCmdLine {
     aliases = Array("--env"),
     usage = "runtime environment (mode:suffix)",
     handler = classOf[DalEnvironmentHandler])
-  val env: String = null
+  var env: String = null
 
   @args4j.Option(name = "-u", aliases = Array("--uri"), usage = "override default DSI URI")
   var uri: String = _
 
   @args4j.Option(name = "-help", aliases = Array("--help"), usage = "Print usage information")
-  val help = false
+  var help = false
 
   @args4j.Option(
     name = "-r",
@@ -135,19 +120,19 @@ class OptimusAppCmdLine {
     usage =
       "comma-separated set of roles to try to assume for entitlements checks. If this argument is repeated, the first successful role set wins. The allRoles option has precedence over the roleset one, i.e. if both --allRoles and -r are specified, then -r has no effect."
   )
-  val rolesets: JList[String] = new java.util.ArrayList[String]()
+  var rolesets: JList[String] = new java.util.ArrayList[String]()
 
   @args4j.Option(
     name = "--allRoles",
     usage =
       "causes the roleset to be set to all available roles that the user is allowed to assume, i.e. all roles the user is a member of. The allRoles option has precedence over the roleset one, i.e. if both --allRoles and -r are specified, then -r has no effect."
   )
-  val allRoles: Boolean = false
+  var allRoles: Boolean = false
 
   @args4j.Option(
     name = "--dalSessionToken",
     usage = "a pipe or file containing a DAL session token to be used by distributed DAL query nodes")
-  val sessionTokenLocation: String = null
+  var sessionTokenLocation: String = null
 
   @args4j.Option(name = "-z", aliases = Array("--zone"), usage = "application's zone agreed upon with DAL")
   var zone: String =
@@ -162,33 +147,33 @@ class OptimusAppCmdLine {
   @args4j.Option(
     name = SharedProcessGraphInputNames.profileTSLevel,
     usage = SharedProcessGraphInputNames.profileTSLevelExplanation)
-  val profileTSLevel: String = null
+  var profileTSLevel: String = null
 
   @args4j.Option(
     name = SharedProcessGraphInputNames.profileTSFolder,
     usage = SharedProcessGraphInputNames.profileTSFolderExplanation)
-  val profileTSFolder: String = null
+  var profileTSFolder: String = null
 
   @args4j.Option(
     name = SharedProcessGraphInputNames.profileLevel,
     aliases = Array("--profileLevel"),
     usage = SharedProcessGraphInputNames.profileLevelExplanation)
-  val profileLevel: String = null
+  var profileLevel: String = null
 
   @args4j.Option(name = "--profile-csvfolder", usage = "folder for CSV output when --profile-graph is on")
-  val profileCSVFolder: String = null
+  var profileCSVFolder: String = null
 
   @args4j.Option(
     name = "--profile-aggregation",
     usage = "default aggregation for profiler csv outputs",
     handler = classOf[AggregationType.OptionHandler])
-  val profileAggregationType: AggregationType.Value = AggregationType.DEFAULT
+  var profileAggregationType: AggregationType.Value = AggregationType.DEFAULT
 
   @args4j.Option(
     name = profileHotspotfilter,
     usage = hotspotFilterExplanation,
     handler = classOf[StringArrayOptionHandler])
-  private[platform] val profileCustomHotspots = Array.empty[String]
+  private[platform] var profileCustomHotspots = Array.empty[String]
 
   @args4j.Option(
     name = "--profile-custom-metrics",
@@ -196,24 +181,24 @@ class OptimusAppCmdLine {
       "choose the custom metrics to be recorded, 'all' to enable all (default none). This list is comma separated",
     handler = classOf[DelimitedStringOptionHandler]
   )
-  val profileCustomMetrics = Seq.empty[String]
+  var profileCustomMetrics = Seq.empty[String]
 
   @args4j.Option(
     name = SharedProcessGraphInputNames.configGraph,
     usage = SharedProcessGraphInputNames.configGraphExplanation,
     handler = classOf[DelimitedStringOptionHandler]
   )
-  val configGraph: Seq[String] = null
+  var configGraph: Seq[String] = null
 
   @args4j.Option(
     name = SharedProcessGraphInputNames.startupConfig,
     usage = SharedProcessGraphInputNames.startupConfigExplanation)
-  val startupConfig: String = null
+  var startupConfig: String = null
 
   @args4j.Option(
     name = "--config-folder",
     usage = "output directory for .optconf file generated if hotspots profiling is on")
-  val configFolder: String = profileCSVFolder
+  var configFolder: String = profileCSVFolder
 
   @args4j.Option(
     name = "--pgo-mode",
@@ -221,25 +206,25 @@ class OptimusAppCmdLine {
     usage = "Comma separated list specifying how to generate optconf (supported: disableCache, tweakUsage)",
     handler = classOf[DelimitedStringOptionHandler]
   )
-  val pgoModes: Seq[String] = Seq.empty[String]
+  var pgoModes: Seq[String] = Seq.empty[String]
 
   @args4j.Option(
     name = "--pgo-folder",
     usage = "output directory for .optconf file generated if --pgo-mode is specified")
-  val pgoFolder: String = profileCSVFolder
+  var pgoFolder: String = profileCSVFolder
 
   @args4j.Option(name = "--async-profiler", usage = "Start async-profiler with app")
-  val asyncProfiler: Boolean = false
+  var asyncProfiler: Boolean = false
 
   // These options are no-ops.  Here only because removing options in the startup scripts is difficult.
   @args4j.Option(name = "--jemalloc", hidden = true)
-  val _jemallocOption = false
+  var _jemallocOption = false
   @args4j.Option(name = "--tcmalloc", hidden = true)
-  val _tcmallocOption = false
+  var _tcmallocOption = false
   @args4j.Option(name = "--no-mts", hidden = true)
-  val _noMtsOption = false
+  var _noMtsOption = false
   @args4j.Option(name = "--glibc", hidden = true)
-  val _glibcOption = false
+  var _glibcOption = false
 
   @args4j.Option(
     name = "--exitMode",
@@ -247,14 +232,14 @@ class OptimusAppCmdLine {
       "how to behave on app exit [NoAction | ForceExit | Suspend]. Use Suspend to prevent the process from going down when debugging",
     handler = classOf[ExitMode.ExitModeOptionOptionHandler]
   )
-  val exitMode: Option[ExitMode.Value] = None
+  var exitMode: Option[ExitMode.Value] = None
 
   @args4j.Option(
     name = "--scopedConfiguration",
     usage = "path to the scoped configuration file to be used",
     handler = classOf[ScopedConfiguration.ScopedConfigurationOptionOptionHandler]
   )
-  val scopedConfiguration: Option[ScopedConfiguration] = None
+  var scopedConfiguration: Option[ScopedConfiguration] = None
 }
 
 object DalEnvironmentHandler {
@@ -336,7 +321,7 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
   protected def flushBeforeExit(): Unit = try {
     if (Breadcrumbs.collecting) {
 
-      val propertyMap = appLaunchContextInfo() + (BCProps.event -> Events.AppCompleted.name)
+      val propertyMap = appLaunchContextInfo() + (optimus.breadcrumbs.crumbs.Properties.event -> Events.AppCompleted.name)
       Breadcrumbs.send(OnceByCrumbEquality, ChainedID.root, PropertiesCrumb(_, RuntimeSource, propertyMap))
 
       CollectionTraceBreadcrumbs.publishInfoIfNeeded(ChainedID.root, Events.OptimusAppCollected)
@@ -484,7 +469,7 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
       Breadcrumbs.send(
         LogPropertiesCrumb(
           ChainedID.root,
-          BCProps.logMsg -> newmsg
+          optimus.breadcrumbs.crumbs.Properties.logMsg -> newmsg
         ))
     }
   }
@@ -694,27 +679,27 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
     // report the profiling mode in vm options (if set) since it overrides command line
     val profilingMode = ProcessGraphInputs.ProfileLevel.currentValueOrThrow().toString
     val propertyMap = appLaunchContextInfo() ++ Seq(
-      BCProps.agents -> AgentInfo.agentInfo().asScalaUnsafeImmutable,
-      BCProps.pid -> MSProcess.getPID,
-      BCProps.host -> LoggingInfo.getHost,
-      BCProps.logFile -> LoggingInfo.getLogFile,
-      BCProps.args -> (if (truncatedArgs.length < argsSeq.length) truncatedArgs :+ "..." else argsSeq),
-      BCProps.event -> Events.AppStarted.name,
-      BCProps.className -> this.getClass.getName,
-      BCProps.appDir -> Option(System.getenv("APP_DIR")).getOrElse("unknown"),
-      BCProps.javaVersion -> System.getProperty("java.version"),
-      BCProps.javaHome -> System.getenv("JAVA_HOME"),
-      BCProps.javaOpts -> truncatedOpts,
-      BCProps.scalaHome -> System.getProperty("scala.home"),
-      BCProps.osName -> System.getProperty("os.name"),
-      BCProps.osVersion -> System.getProperty("os.version"),
-      BCProps.sysLoc -> System.getenv("SYS_LOC"),
-      BCProps.tmInstance -> treadmillInstance().getOrElse("N/A"),
-      BCProps.logname -> Option(System.getenv("OPTIMUS_INFERRED_SUUER")).getOrElse("N/A"),
-      BCProps.profilingMode -> profilingMode.toLowerCase,
-      BCProps.withConsole -> DiagnosticSettings.diag_showConsole,
-      BCProps.invocationStyle -> sys.env.getOrElse("OPTIMUS_INVOCATION_STYLE", "default"),
-      BCProps.uuidLevel -> BreadcrumbLevel.asString(ChainedID.root.crumbLevel)
+      optimus.breadcrumbs.crumbs.Properties.agents -> AgentInfo.agentInfo().asScalaUnsafeImmutable,
+      optimus.breadcrumbs.crumbs.Properties.pid -> MSProcess.getPID,
+      optimus.breadcrumbs.crumbs.Properties.host -> LoggingInfo.getHost,
+      optimus.breadcrumbs.crumbs.Properties.logFile -> LoggingInfo.getLogFile,
+      optimus.breadcrumbs.crumbs.Properties.args -> (if (truncatedArgs.length < argsSeq.length) truncatedArgs :+ "..." else argsSeq),
+      optimus.breadcrumbs.crumbs.Properties.event -> Events.AppStarted.name,
+      optimus.breadcrumbs.crumbs.Properties.className -> this.getClass.getName,
+      optimus.breadcrumbs.crumbs.Properties.appDir -> Option(System.getenv("APP_DIR")).getOrElse("unknown"),
+      optimus.breadcrumbs.crumbs.Properties.javaVersion -> System.getProperty("java.version"),
+      optimus.breadcrumbs.crumbs.Properties.javaHome -> System.getenv("JAVA_HOME"),
+      optimus.breadcrumbs.crumbs.Properties.javaOpts -> truncatedOpts,
+      optimus.breadcrumbs.crumbs.Properties.scalaHome -> System.getProperty("scala.home"),
+      optimus.breadcrumbs.crumbs.Properties.osName -> System.getProperty("os.name"),
+      optimus.breadcrumbs.crumbs.Properties.osVersion -> System.getProperty("os.version"),
+      optimus.breadcrumbs.crumbs.Properties.sysLoc -> System.getenv("SYS_LOC"),
+      optimus.breadcrumbs.crumbs.Properties.tmInstance -> treadmillInstance().getOrElse("N/A"),
+      optimus.breadcrumbs.crumbs.Properties.logname -> Option(System.getenv("OPTIMUS_INFERRED_SUUER")).getOrElse("N/A"),
+      optimus.breadcrumbs.crumbs.Properties.profilingMode -> profilingMode.toLowerCase,
+      optimus.breadcrumbs.crumbs.Properties.withConsole -> DiagnosticSettings.diag_showConsole,
+      optimus.breadcrumbs.crumbs.Properties.invocationStyle -> sys.env.getOrElse("OPTIMUS_INVOCATION_STYLE", "default"),
+      optimus.breadcrumbs.crumbs.Properties.uuidLevel -> BreadcrumbLevel.asString(ChainedID.root.crumbLevel)
     )
     Breadcrumbs.send(
       OnceByCrumbEquality,
@@ -737,8 +722,8 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
         PropertiesCrumb(
           _,
           RuntimeSource + SamplingProfilerSource,
-          BCProps.cpuInfo -> HardwareInfo.cpuInfo,
-          BCProps.memInfo -> HardwareInfo.memInfo
+          optimus.breadcrumbs.crumbs.Properties.cpuInfo -> HardwareInfo.cpuInfo,
+          optimus.breadcrumbs.crumbs.Properties.memInfo -> HardwareInfo.memInfo
         )
       )
 
@@ -747,9 +732,9 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
       Breadcrumbs.send(
         OnceByCrumbEquality,
         id,
-        PropertiesCrumb(_, RuntimeSource, BCProps.overrideInitRuntimeEnv -> true))
+        PropertiesCrumb(_, RuntimeSource, optimus.breadcrumbs.crumbs.Properties.overrideInitRuntimeEnv -> true))
   }
-  private def appLaunchContextInfo(): BCProps.Elems = {
+  private def appLaunchContextInfo(): optimus.breadcrumbs.crumbs.Properties.Elems = {
     val userName = System.getProperty("user.name")
     val appLaunchContextType = System.getProperty("appLaunchContext.type", "UNKNOWN")
     val appLaunchContextEnv = System.getProperty("appLaunchContext.env", "UNKNOWN")
@@ -764,7 +749,7 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
 
     val gridEngineInfo =
       maybeGridEngineName
-        .map(engine => Seq(BCProps.appGridEngineName -> engine))
+        .map(engine => Seq(optimus.breadcrumbs.crumbs.Properties.appGridEngineName -> engine))
         .getOrElse(Seq.empty)
     val mprInfo = (maybeNfsPrefix, maybeAfsPrefix) match {
       case (Some(nfsPrefix), Some(afsPrefix)) =>
@@ -775,38 +760,38 @@ trait OptimusAppTrait[Args <: OptimusAppCmdLine] extends OptimusTask {
                 maybeAppGroupFilePath.flatMap(appGroupFilePath =>
                   AppGroupFinder.findAppGroupFromFilePath(appGroupFilePath, mpr))
               Seq(
-                BCProps.appOriginalPath -> appOriginalPath,
-                BCProps.appReleaseLink -> mpr.release.getOrElse("UNKNOWN"),
-                BCProps.appGroup -> appGroup.getOrElse(AppGroupFinder.notSetPlaceHolder)
+                optimus.breadcrumbs.crumbs.Properties.appOriginalPath -> appOriginalPath,
+                optimus.breadcrumbs.crumbs.Properties.appReleaseLink -> mpr.release.getOrElse("UNKNOWN"),
+                optimus.breadcrumbs.crumbs.Properties.appGroup -> appGroup.getOrElse(AppGroupFinder.notSetPlaceHolder)
               )
             })
-          .getOrElse(Seq(BCProps.appOriginalPath -> "UNKNOWN"))
+          .getOrElse(Seq(optimus.breadcrumbs.crumbs.Properties.appOriginalPath -> "UNKNOWN"))
 
         val fullPathInfo = maybeExpandedPath
           .flatMap(appExpandedPath =>
             InstallCommonPath(appExpandedPath, nfsPrefix, afsPrefix).metaProjectRelease.map { mpr =>
               Seq(
-                BCProps.appExpandedPath -> appExpandedPath,
-                BCProps.appMeta -> mpr.meta,
-                BCProps.appProject -> mpr.proj,
-                BCProps.appRelease -> mpr.release.getOrElse("UNKNOWN")
+                optimus.breadcrumbs.crumbs.Properties.appExpandedPath -> appExpandedPath,
+                optimus.breadcrumbs.crumbs.Properties.appMeta -> mpr.meta,
+                optimus.breadcrumbs.crumbs.Properties.appProject -> mpr.proj,
+                optimus.breadcrumbs.crumbs.Properties.appRelease -> mpr.release.getOrElse("UNKNOWN")
               )
             })
-          .getOrElse(Seq(BCProps.appExpandedPath -> "UNKNOWN"))
+          .getOrElse(Seq(optimus.breadcrumbs.crumbs.Properties.appExpandedPath -> "UNKNOWN"))
 
         originalPathInfo ++ fullPathInfo
-      case _ => Seq(BCProps.appOriginalPath -> "UNKNOWN", BCProps.appExpandedPath -> "UNKNOWN")
+      case _ => Seq(optimus.breadcrumbs.crumbs.Properties.appOriginalPath -> "UNKNOWN", optimus.breadcrumbs.crumbs.Properties.appExpandedPath -> "UNKNOWN")
     }
     val appInfo = mprInfo ++ gridEngineInfo
 
     Version.verboseProperties ++ Seq(
-      BCProps.appId -> appId.underlying,
-      BCProps.user -> userName,
-      BCProps.appLaunchContextType -> appLaunchContextType,
-      BCProps.appLaunchContextEnv -> appLaunchContextEnv,
-      BCProps.appLaunchContextName -> appLaunchContextName,
-      BCProps.autosysJobName -> AutoSysUtils.getAutoSysJobNameOrNone.getOrElse("none"),
-      BCProps.autosysInstance -> AutoSysUtils.getAutoSysInstanceOrNone.getOrElse("none")
+      optimus.breadcrumbs.crumbs.Properties.appId -> appId.underlying,
+      optimus.breadcrumbs.crumbs.Properties.user -> userName,
+      optimus.breadcrumbs.crumbs.Properties.appLaunchContextType -> appLaunchContextType,
+      optimus.breadcrumbs.crumbs.Properties.appLaunchContextEnv -> appLaunchContextEnv,
+      optimus.breadcrumbs.crumbs.Properties.appLaunchContextName -> appLaunchContextName,
+      optimus.breadcrumbs.crumbs.Properties.autosysJobName -> AutoSysUtils.getAutoSysJobNameOrNone.getOrElse("none"),
+      optimus.breadcrumbs.crumbs.Properties.autosysInstance -> AutoSysUtils.getAutoSysInstanceOrNone.getOrElse("none")
     ) ++ appInfo
   }
 
@@ -864,9 +849,13 @@ object OptimusAppTrait {
       lookupInput[JList[OptconfProvider], Seq[String]](ProcessGraphInputs.ConfigGraph, cmdLine.configGraph),
       lookupInput[OptconfProvider, String](ProcessGraphInputs.StartupConfig, cmdLine.startupConfig),
       lookupInput[String, String](ProcessGraphInputs.ProfileTSFolder, cmdLine.profileTSFolder),
-      lookupInput[TemporalSurfProfilingLevel, String](ProcessGraphInputs.ProfileTSLevel, cmdLine.profileTSLevel),
+      lookupInput[optimus.graph.diagnostics.tsprofiler.TemporalSurfProfilingLevel.Value, String](
+        ProcessGraphInputs.ProfileTSLevel,
+        cmdLine.profileTSLevel),
       lookupInput[String, String](ProcessGraphInputs.ProfilerCsvFolder, cmdLine.profileCSVFolder),
-      lookupInput[Level, String](ProcessGraphInputs.ProfileLevel, cmdLine.profileLevel),
+      lookupInput[optimus.graph.diagnostics.gridprofiler.Level.Value, String](
+        ProcessGraphInputs.ProfileLevel,
+        cmdLine.profileLevel),
       lookupInput[HotspotFilter, Array[String]](ProcessGraphInputs.HotspotsFilter, cmdLine.profileCustomHotspots)
     ).foreach(addToRes)
     res
